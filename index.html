@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Product Withdrawal Form - Al-Baraka Pharmacy</title>
+    <!-- Tailwind CSS for modern dashboard UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- html2pdf.js library for direct high-quality PDF downloads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts: Inter and Hind Siliguri for beautiful English/Bangla rendering -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Fonts assignment */
+        body {
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+        }
+
+        /* Strict Print Styles matching A4 dimensions */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                display: block !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-page {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 auto !important;
+                padding: 12mm 15mm !important;
+                page-break-after: always;
+                page-break-inside: avoid;
+                box-sizing: border-box;
+                position: relative;
+                background: white !important;
+                color: black !important;
+                border: none !important;
+            }
+            /* Force table cells to preserve structure and print properly */
+            table, tr, td, th {
+                border-color: black !important;
+                color: black !important;
+            }
+            /* Hide root dashboard on actual print job */
+            #root {
+                display: none !important;
+            }
+        }
+
+        /* Preview Screen Scaling styling */
+        .preview-container {
+            transform-origin: top center;
+            transition: transform 0.2s ease;
+        }
+
+        /* Red Controlled Copy stamp style */
+        .controlled-stamp {
+            border: 3px solid rgba(220, 38, 38, 0.8);
+            color: rgba(220, 38, 38, 0.9);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 900;
+            text-shadow: 0.5px 0.5px 1px rgba(220, 38, 38, 0.1);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Corrected Demo Data based on new formula (Trade Price / Pack Size) * Quantity
+        const DEMO_PRODUCTS = [
+            { id: '1', name: 'Akmpa-25', packSize: '10', batchNo: '705048', mfgDate: '04-24', expDate: '03-26', quantity: 10, tradePrice: 24.50, category: 'UHP', value: '24.50' },
+            { id: '2', name: 'Renoser-800', packSize: '20', batchNo: '205100', mfgDate: '04-24', expDate: '03-26', quantity: 10, tradePrice: 85.00, category: 'UHP', value: '42.50' },
+            { id: '3', name: 'Adempa-M-5/500', packSize: '30', batchNo: '1188', mfgDate: '10-23', expDate: '09-25', quantity: 20, tradePrice: 42.00, category: 'UHP', value: '28.00' },
+            { id: '4', name: 'Seroquet-100', packSize: '30', batchNo: '2B5038', mfgDate: '02-24', expDate: '01-26', quantity: 30, tradePrice: 112.50, category: 'UMP', value: '112.50' },
+            { id: '5', name: 'Seroquet ER-50', packSize: '30', batchNo: '41336', mfgDate: '09-23', expDate: '08-25', quantity: 30, tradePrice: 95.00, category: 'UMP', value: '95.00' },
+            { id: '6', name: 'klabid ER-500', packSize: '07', batchNo: '205145', mfgDate: '04-24', expDate: '03-26', quantity: 7, tradePrice: 135.00, category: 'UD', value: '135.00' },
+            { id: '7', name: 'Nebicard-5', packSize: '36', batchNo: '25151', mfgDate: '05-24', expDate: '04-26', quantity: 8, tradePrice: 18.20, category: 'UD', value: '4.04' },
+            { id: '8', name: 'Vital-D-20,000', packSize: '02', batchNo: 'Y0187', mfgDate: '04-23', expDate: '03-25', quantity: 2, tradePrice: 55.00, category: 'NL', value: '55.00' },
+            { id: '9', name: 'Prazopress-1', packSize: '30', batchNo: 'YJ184', mfgDate: '10-23', expDate: '09-25', quantity: 39, tradePrice: 32.40, category: 'UH', value: '42.12' },
+            { id: '10', name: 'Adlina-5', packSize: '30', batchNo: 'YK242', mfgDate: '11-23', expDate: '10-25', quantity: 5, tradePrice: 48.00, category: 'UH', value: '8.00' },
+            { id: '11', name: 'Refigel Cream', packSize: '20g', batchNo: 'Z6071', mfgDate: '05-24', expDate: '10-25', quantity: 1, tradePrice: 110.00, category: 'UHP', value: '5.50' },
+            { id: '12', name: 'Urtizin-25', packSize: '100', batchNo: '705079', mfgDate: '04-24', expDate: '03-26', quantity: 65, tradePrice: 14.50, category: 'UHP', value: '9.43' },
+            { id: '13', name: 'Seroquet-25', packSize: '30', batchNo: 'YG223', mfgDate: '06-23', expDate: '06-25', quantity: 15, tradePrice: 30.00, category: 'UMP', value: '15.00' },
+            { id: '14', name: 'Pratopress-2', packSize: '30', batchNo: '265023', mfgDate: '05-24', expDate: '04-26', quantity: 30, tradePrice: 40.00, category: 'UD', value: '40.00' },
+            { id: '15', name: 'Provair', packSize: '30', batchNo: '205113', mfgDate: '03-24', expDate: '02-26', quantity: 20, tradePrice: 35.00, category: 'NL', value: '23.33' },
+            { id: '16', name: 'Flexirun-40', packSize: '30', batchNo: 'HEE 002', mfgDate: '05-24', expDate: '04-26', quantity: 30, tradePrice: 80.00, category: 'UH', value: '80.00' }
+        ];
+
+        function App() {
+            // Theme selection state ('teal', 'blue', 'emerald', 'rose', 'indigo')
+            const [activeTheme, setActiveTheme] = useState('teal');
+            const [colorizeFormPreview, setColorizeFormPreview] = useState(false);
+            const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
+            // High Contrast Light UI Theme Tokens for Dashboard Control side
+            const themeTokens = useMemo(() => {
+                const tokens = {
+                    teal: {
+                        colorDot: 'bg-teal-600',
+                        badgeBg: 'bg-teal-100 text-teal-800 border-teal-200',
+                        btnBg: 'bg-teal-600 hover:bg-teal-700 focus:ring-teal-200',
+                        accentText: 'text-teal-700',
+                        accentBorder: 'border-teal-200',
+                        focusRing: 'focus:border-teal-600 focus:ring-teal-200/50',
+                        previewHeaderBg: 'bg-teal-50/70',
+                        previewBorderColor: 'border-teal-700',
+                        previewTableAccent: 'bg-teal-50'
+                    },
+                    blue: {
+                        colorDot: 'bg-blue-600',
+                        badgeBg: 'bg-blue-100 text-blue-800 border-blue-200',
+                        btnBg: 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-200',
+                        accentText: 'text-blue-700',
+                        accentBorder: 'border-blue-200',
+                        focusRing: 'focus:border-blue-600 focus:ring-blue-200/50',
+                        previewHeaderBg: 'bg-blue-50/70',
+                        previewBorderColor: 'border-blue-700',
+                        previewTableAccent: 'bg-blue-50'
+                    },
+                    emerald: {
+                        colorDot: 'bg-emerald-600',
+                        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                        btnBg: 'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-200',
+                        accentText: 'text-emerald-700',
+                        accentBorder: 'border-emerald-200',
+                        focusRing: 'focus:border-emerald-600 focus:ring-emerald-200/50',
+                        previewHeaderBg: 'bg-emerald-50/70',
+                        previewBorderColor: 'border-emerald-700',
+                        previewTableAccent: 'bg-emerald-50'
+                    },
+                    rose: {
+                        colorDot: 'bg-rose-600',
+                        badgeBg: 'bg-rose-100 text-rose-800 border-rose-200',
+                        btnBg: 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-200',
+                        accentText: 'text-rose-700',
+                        accentBorder: 'border-rose-200',
+                        focusRing: 'focus:border-rose-600 focus:ring-rose-200/50',
+                        previewHeaderBg: 'bg-rose-50/70',
+                        previewBorderColor: 'border-rose-700',
+                        previewTableAccent: 'bg-rose-50'
+                    },
+                    indigo: {
+                        colorDot: 'bg-indigo-600',
+                        badgeBg: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                        btnBg: 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-200',
+                        accentText: 'text-indigo-700',
+                        accentBorder: 'border-indigo-200',
+                        focusRing: 'focus:border-indigo-600 focus:ring-indigo-200/50',
+                        previewHeaderBg: 'bg-indigo-50/70',
+                        previewBorderColor: 'border-indigo-700',
+                        previewTableAccent: 'bg-indigo-50'
+                    }
+                };
+                return tokens[activeTheme] || tokens.teal;
+            }, [activeTheme]);
+
+            // Document Info State (Empty by default)
+            const [salesCenter, setSalesCenter] = useState('');
+            const [docDate, setDocDate] = useState('');
+            const [docNo, setDocNo] = useState('F-MRK-8.2.1-006');
+            const [revision, setRevision] = useState('See QISS');
+            const [issueDate, setIssueDate] = useState('See QISS');
+
+            // Chemist & Rep Details State (Empty by default)
+            const [chemistName, setChemistName] = useState('');
+            const [chemistAddress, setChemistAddress] = useState('');
+            const [mpoName, setMpoName] = useState('');
+            const [mpoMobile, setMpoMobile] = useState('');
+            const [handedOverBy, setHandedOverBy] = useState('');
+            const [takenOverBy, setTakenOverBy] = useState('');
+            const [actionTaken, setActionTaken] = useState('');
+            const [invoiceNo, setInvoiceNo] = useState('');
+            const [invoiceDate, setInvoiceDate] = useState('');
+
+            // Stamps & Extra Configurations
+            const [showControlledCopy, setShowControlledCopy] = useState(true);
+            const [previewZoom, setPreviewZoom] = useState(75); // screen preview zoom %
+
+            // Products State (Empty array by default)
+            const [products, setProducts] = useState([]);
+
+            // Single Product input form helper state
+            const [newProd, setNewProd] = useState({
+                name: '', packSize: '', batchNo: '', mfgDate: '', expDate: '', quantity: '', tradePrice: '', category: 'UHP'
+            });
+
+            // Mathematical calculation helper according to the new correction formula
+            const calculateValue = (packSize, tradePrice, quantity) => {
+                const pack = parseFloat(packSize) || 1;
+                const tp = parseFloat(tradePrice) || 0;
+                const qty = parseFloat(quantity) || 0;
+                const divisor = pack > 0 ? pack : 1;
+                return ((tp / divisor) * qty).toFixed(2);
+            };
+
+            // Handle product addition
+            const handleAddProduct = (e) => {
+                e.preventDefault();
+                if (!newProd.name || !newProd.quantity || !newProd.tradePrice) {
+                    alert('অনুগ্রহ করে প্রোডাক্টের নাম, সংখ্যা এবং ট্রেড প্রাইস পূরণ করুন।');
+                    return;
+                }
+                const computedVal = calculateValue(newProd.packSize, newProd.tradePrice, newProd.quantity);
+
+                const item = {
+                    id: Date.now().toString(),
+                    name: newProd.name,
+                    packSize: newProd.packSize || '-',
+                    batchNo: newProd.batchNo || '-',
+                    mfgDate: newProd.mfgDate || '-',
+                    expDate: newProd.expDate || '-',
+                    quantity: parseFloat(newProd.quantity) || 0,
+                    tradePrice: parseFloat(newProd.tradePrice) || 0,
+                    category: newProd.category,
+                    value: computedVal
+                };
+
+                setProducts([...products, item]);
+                // Reset form
+                setNewProd({
+                    name: '', packSize: '', batchNo: '', mfgDate: '', expDate: '', quantity: '', tradePrice: '', category: 'UHP'
+                });
+            };
+
+            // Inline update product values
+            const handleUpdateProduct = (id, field, value) => {
+                setProducts(products.map(p => {
+                    if (p.id === id) {
+                        const updated = { ...p, [field]: value };
+                        if (field === 'quantity' || field === 'tradePrice' || field === 'packSize') {
+                            updated.value = calculateValue(updated.packSize, updated.tradePrice, updated.quantity);
+                        }
+                        return updated;
+                    }
+                    return p;
+                }));
+            };
+
+            // Remove product
+            const handleRemoveProduct = (id) => {
+                setProducts(products.filter(p => p.id !== id));
+            };
+
+            // Load Demo Data with correct UniMed UniHealth corporate mappings and recalculated values
+            const loadDemoData = () => {
+                setProducts(DEMO_PRODUCTS);
+                setSalesCenter('Sylhet');
+                setDocDate('04-04-2026');
+                setChemistName('Al-Baraka Pharmacy');
+                setChemistAddress('Mirboxtula, Sylhet');
+                setMpoName('Md. Ali Akbar');
+                setMpoMobile('01989997046');
+                setHandedOverBy('Sayem Ahmed');
+                setTakenOverBy('Akabir');
+                setInvoiceDate('06-04-2026');
+            };
+
+            // Reset Form to Blank
+            const resetToBlank = () => {
+                if (confirm('আপনি কি ফর্মের সব ডাটা মুছে সম্পূর্ণ খালি করতে চান?')) {
+                    setProducts([]);
+                    setSalesCenter('');
+                    setDocDate('');
+                    setChemistName('');
+                    setChemistAddress('');
+                    setMpoName('');
+                    setMpoMobile('');
+                    setHandedOverBy('');
+                    setTakenOverBy('');
+                    setInvoiceNo('');
+                    setInvoiceDate('');
+                    setActionTaken('');
+                }
+            };
+
+            // Chunk products into arrays of max 10 items for strict multi-page layout
+            const productPages = useMemo(() => {
+                const chunks = [];
+                const itemsPerPage = 10;
+                
+                if (products.length === 0) {
+                    // Always render at least one empty page to match the document layout
+                    chunks.push([]);
+                } else {
+                    for (let i = 0; i < products.length; i += itemsPerPage) {
+                        chunks.push(products.slice(i, i + itemsPerPage));
+                    }
+                }
+                return chunks;
+            }, [products]);
+
+            // Calculate category subtotals for each specific chunk/page
+            const calculatePageCategoryTotals = (pageItems) => {
+                const totals = { UHP: 0, UMP: 0, UD: 0, NL: 0, UH: 0 };
+                pageItems.forEach(item => {
+                    const cat = item.category || 'UHP';
+                    const val = parseFloat(item.value) || 0;
+                    if (totals[cat] !== undefined) {
+                        totals[cat] += val;
+                    }
+                });
+                return totals;
+            };
+
+            // Calculate overall grand totals
+            const grandTotalValue = useMemo(() => {
+                return products.reduce((acc, p) => acc + (parseFloat(p.value) || 0), 0).toFixed(2);
+            }, [products]);
+
+            // Native PDF Download Function using html2pdf.js
+            const handleDownloadPDF = () => {
+                setIsGeneratingPdf(true);
+                const printElement = document.getElementById('pdf-download-area');
+                
+                // Temporarily display the print container so html2pdf can render it
+                printElement.classList.remove('hidden');
+
+                const opt = {
+                    margin:       0,
+                    filename:     `${chemistName.replace(/\s+/g, '_') || 'UUPL_Expiry_Withdrawal'}_Form.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, letterRendering: true, logging: false },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+
+                // Perform direct file generation & browser save
+                html2pdf().set(opt).from(printElement).save().then(() => {
+                    printElement.classList.add('hidden');
+                    setIsGeneratingPdf(false);
+                }).catch(err => {
+                    console.error("PDF generation failed:", err);
+                    printElement.classList.add('hidden');
+                    setIsGeneratingPdf(false);
+                    alert('পিডিএফ ফাইল তৈরিতে কোনো সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+                });
+            };
+
+            return (
+                <div class="min-h-screen flex flex-col">
+                    
+                    {/* Header Bar */}
+                    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 no-print flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class={`p-2.5 rounded-xl ${themeTokens.colorDot} transition-all duration-300 shadow-md shadow-black/30`}>
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-extrabold tracking-wide text-white">Expiry Product Withdrawal System</h1>
+                                <p class="text-xs text-slate-400 font-medium">UniMed UniHealth Pharmaceuticals Ltd (UUPL)</p>
+                            </div>
+  
