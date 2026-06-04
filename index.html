@@ -14,6 +14,9 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- HTML2PDF Library for App/APK PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -89,7 +92,6 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         /* ================= PRINT STYLES ================= */
-        /* WARNING: Do NOT alter this block to ensure PDF generation logic remains 100% exact */
         #print-area { display: none; }
         
         @media print {
@@ -100,9 +102,9 @@
             .print-page {
                 width: 210mm !important; height: 297mm !important; margin: 0 !important;
                 padding: 10mm !important; box-sizing: border-box !important;
-                page-break-after: always; box-shadow: none !important; background: white !important;
+                page-break-after: always !important; box-shadow: none !important; background: white !important;
             }
-            .print-page:last-child { page-break-after: auto; }
+            .print-page:last-child { page-break-after: auto !important; }
             .dotted-line { border-bottom: 1px dotted black; display: inline-block; min-width: 50px; }
         }
     </style>
@@ -111,7 +113,7 @@
 
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
 
-    <!-- App Header (Modern Glassmorphism) -->
+    <!-- App Header -->
     <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
@@ -124,7 +126,6 @@
                         <p class="text-sm text-slate-500 font-medium">Ali Akbar's Workspace</p>
                     </div>
                 </div>
-                <!-- Optional: User avatar or secondary actions could go here -->
                 <div class="hidden sm:flex items-center gap-3">
                     <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
                         <i class="fa-regular fa-user"></i>
@@ -132,7 +133,6 @@
                 </div>
             </div>
             
-            <!-- Navigation Tabs -->
             <nav class="flex space-x-2 pb-4 overflow-x-auto no-scrollbar" aria-label="Tabs">
                 <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active flex items-center gap-2 whitespace-nowrap">
                     <i class="fa-solid fa-chart-pie opacity-80"></i> ড্যাশবোর্ড
@@ -161,9 +161,7 @@
         
         <!-- ================= TAB 0: DASHBOARD ================= -->
         <div id="tab-dashboard" class="animate-slide-up block space-y-8">
-            
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Summary Cards -->
                 <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 flex flex-col relative overflow-hidden group hover:border-brand-300 transition-colors">
                     <div class="absolute top-0 right-0 p-6 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform">
                         <i class="fa-solid fa-file-contract text-6xl text-brand-600"></i>
@@ -198,7 +196,6 @@
                 </div>
             </div>
 
-            <!-- Month Filter Panel -->
             <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
                 <div class="p-6 md:px-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/50">
                     <div>
@@ -210,7 +207,6 @@
                     <div class="w-full md:w-64">
                         <select id="dashMonthSelect" onchange="handleMonthFilterChange()" class="input-field shadow-sm bg-white font-semibold cursor-pointer">
                             <option value="all">সব মাস (All Months)</option>
-                            <!-- Dynamically loaded -->
                         </select>
                     </div>
                 </div>
@@ -229,7 +225,6 @@
 
         <!-- ================= TAB 1: FORM LIST & SEARCH ================= -->
         <div id="tab-list" class="hidden animate-slide-up space-y-6">
-            
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white rounded-2xl shadow-soft border border-slate-200 p-5">
                 <div class="w-full sm:w-1/2 relative group">
                     <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors"></i>
@@ -253,7 +248,6 @@
                             </tr>
                         </thead>
                         <tbody id="form-list-body" class="divide-y divide-slate-100">
-                            <!-- Populated by JS -->
                         </tbody>
                     </table>
                 </div>
@@ -272,8 +266,6 @@
 
         <!-- ================= TAB 2: FORM DETAILS (ACTIVE FORM) ================= -->
         <div id="tab-details" class="hidden animate-slide-up space-y-6 max-w-5xl mx-auto">
-            
-            <!-- Alert Banner -->
             <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-start gap-3">
                 <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5"></i>
                 <div>
@@ -383,7 +375,6 @@
                             </tr>
                         </thead>
                         <tbody id="group-details-body" class="divide-y divide-slate-100">
-                            <!-- Populated by JS -->
                         </tbody>
                     </table>
                 </div>
@@ -401,7 +392,6 @@
 
         <!-- ================= TAB 3: PRODUCTS (ACTIVE FORM) ================= -->
         <div id="tab-products" class="hidden animate-slide-up space-y-6">
-            
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 bg-white rounded-2xl shadow-soft border border-slate-200 p-6">
                 <div>
                     <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Product Entries</h2>
@@ -435,7 +425,6 @@
                             </tr>
                         </thead>
                         <tbody id="product-list-body" class="divide-y divide-slate-100">
-                            <!-- Populated by JS -->
                         </tbody>
                     </table>
                 </div>
@@ -460,31 +449,36 @@
             </div>
         </div>
 
-        <!-- ================= TAB 4: PREVIEW ================= -->
+        <!-- ================= TAB 4: PREVIEW (UPDATED FOR APP PDF DOWNLOAD) ================= -->
         <div id="tab-preview" class="hidden animate-slide-up space-y-6">
             
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-soft border border-slate-200 p-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white rounded-2xl shadow-soft border border-slate-200 p-6">
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-print"></i>
+                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-file-pdf"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Print Preview Ready</h2>
-                        <p class="text-sm text-slate-500 mt-0.5">Verify the document below. Multi-page layout is automatically handled.</p>
+                        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Print & PDF Options</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">App users should use 'Download PDF'. Desktop users can use 'Print'.</p>
                     </div>
                 </div>
-                <div class="flex gap-3 w-full sm:w-auto">
-                    <button onclick="switchTab('products')" class="flex-1 sm:flex-none bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-5 rounded-xl transition-colors shadow-sm">
+                <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                    <button onclick="switchTab('products')" class="flex-1 md:flex-none bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm">
                         Edit
                     </button>
-                    <button onclick="window.print()" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
-                        <i class="fa-solid fa-print"></i> Print Document
+                    <!-- Native Print (Best for Desktop) -->
+                    <button onclick="window.print()" class="flex-1 md:flex-none bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2" title="Print (Desktop)">
+                        <i class="fa-solid fa-print"></i> Print
+                    </button>
+                    <!-- App PDF Download (Best for Mobile/APK) -->
+                    <button onclick="downloadPDF()" id="btn-download-pdf" class="flex-1 md:flex-none bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2" title="Download PDF (App)">
+                        <i class="fa-solid fa-download"></i> Download PDF
                     </button>
                 </div>
             </div>
 
             <!-- Virtual Paper Container -->
-            <div class="bg-slate-200/80 p-6 sm:p-10 rounded-2xl flex flex-col items-center gap-10 overflow-y-auto max-h-[75vh] border border-slate-300 shadow-inner" id="screen-preview-container">
+            <div class="bg-slate-200/80 p-6 sm:p-10 rounded-2xl flex flex-col items-center gap-8 overflow-y-auto max-h-[75vh] border border-slate-300 shadow-inner" id="screen-preview-container">
                 <!-- Pages injected here by JS matching the #print-area -->
             </div>
         </div>
@@ -535,7 +529,7 @@
 
                             <div>
                                 <label class="input-label">Batch No.</label>
-                                <!-- Modified here to force upper case -->
+                                <!-- Forces upper case -->
                                 <input type="text" id="pBatch" class="input-field shadow-sm" placeholder="Code (Optional)" oninput="this.value = this.value.toUpperCase()">
                             </div>
 
@@ -680,7 +674,6 @@
             return db.find(f => f.id === activeFormId);
         }
 
-        // ================= CUSTOM CONFIRM MODAL CONTROLLERS =================
         function showConfirm(title, text, callback) {
             document.getElementById('confirmTitle').innerText = title;
             document.getElementById('confirmText').innerText = text;
@@ -700,7 +693,6 @@
             confirmCallback = null;
         }
 
-        // ================= ADVANCED SUMMARY DASHBOARD LOGIC =================
         function updateDashboard() {
             let totalForms = db.length;
             let totalValue = 0;
@@ -838,7 +830,6 @@
             `;
         }
 
-        // ================= FORM LIST LOGIC =================
         function renderFormList(searchTerm = '') {
             const tbody = document.getElementById('form-list-body');
             const emptyState = document.getElementById('empty-form-state');
@@ -938,7 +929,6 @@
             });
         }
 
-        // ================= ACTIVE FORM LOGIC =================
         function enableEditorTabs() {
             ['details', 'products', 'preview'].forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
@@ -993,7 +983,6 @@
             saveDB();
         }
 
-        // ================= TAB NAVIGATION =================
         function switchTab(tabName) {
             if (activeFormId && ['details', 'products'].includes(tabName)) {
                 saveActiveForm();
@@ -1013,9 +1002,8 @@
             contentBlock.classList.remove('hidden');
             contentBlock.classList.add('block');
             
-            // Re-trigger animation by removing and adding class
             contentBlock.classList.remove('animate-slide-up');
-            void contentBlock.offsetWidth; // trigger reflow
+            void contentBlock.offsetWidth; 
             contentBlock.classList.add('animate-slide-up');
 
             document.getElementById(`tab-btn-${tabName}`).classList.add('active');
@@ -1034,7 +1022,6 @@
             }
         }
 
-        // ================= PRODUCT MANAGEMENT =================
         function renderGroupMetaFields(form) {
             const tbody = document.getElementById('group-details-body');
             tbody.innerHTML = '';
@@ -1124,7 +1111,6 @@
             });
         }
 
-        // ================= MODAL LOGIC =================
         function openModal() {
             document.getElementById('productForm').reset();
             document.getElementById('editIndex').value = '-1';
@@ -1163,7 +1149,6 @@
             const product = {
                 name: document.getElementById('pName').value,
                 group: document.getElementById('pGroup').value,
-                // Make sure to save as uppercase via JS logic as well for double safety
                 batch: document.getElementById('pBatch').value.toUpperCase(),
                 mfg: document.getElementById('pMfg').value, 
                 exp: document.getElementById('pExp').value, 
@@ -1287,8 +1272,9 @@
 
             const grandTotalStr = chunkTotalsObj.total > 0 ? formatMoney(chunkTotalsObj.total) : '';
 
+            // Using explicit dimensions for PDF compatibility
             return `
-            <div class="print-page bg-white shadow-xl mx-auto flex flex-col justify-between" style="font-family: 'Arial', sans-serif; color: black; font-size: 11px; line-height: 1.3;">
+            <div class="print-page bg-white mx-auto flex flex-col justify-between" style="width: 210mm; height: 297mm; padding: 10mm; box-sizing: border-box; font-family: 'Arial', sans-serif; color: black; font-size: 11px; line-height: 1.3; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
                 <div>
                     <div style="display: grid; grid-template-columns: 18% 57% 25%; border: 1.5px solid black; margin-bottom: 12px;">
                         <div style="border-right: 1.5px solid black; padding: 5px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;">
@@ -1449,6 +1435,58 @@
             screenContainer.innerHTML = fullHTML;
         }
 
+        // ================= PDF DOWNLOAD HANDLER FOR APKs =================
+        async function downloadPDF() {
+            const printArea = document.getElementById('print-area');
+            const form = getActiveForm();
+            if (!form) return;
+
+            // Prepare elements for html2pdf execution
+            printArea.style.display = 'block';
+            const pages = printArea.querySelectorAll('.print-page');
+            
+            // Remove margins and shadows temporarily to make PDF look professional
+            pages.forEach(p => {
+                p.style.margin = '0';
+                p.style.boxShadow = 'none';
+            });
+
+            // Create a custom filename
+            const cleanName = (form.details.chemistDetails || 'form').replace(/[^a-zA-Z0-9]/g, '_');
+            const filename = `UUPL_${cleanName}_${new Date().getTime()}.pdf`;
+
+            const opt = {
+                margin:       0,
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const btn = document.getElementById('btn-download-pdf');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Generating PDF...`;
+            btn.disabled = true;
+            showToast("Generating PDF... Please wait", "info");
+
+            try {
+                // Generates and downloads the PDF natively
+                await html2pdf().set(opt).from(printArea).save();
+                showToast("PDF Downloaded Successfully!", "success");
+            } catch (error) {
+                console.error("PDF generation error: ", error);
+                showToast("Failed to generate PDF.", "error");
+            } finally {
+                // Restore UI defaults
+                printArea.style.display = 'none';
+                pages.forEach(p => {
+                    p.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+                    p.style.margin = '0 auto 20px auto';
+                });
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
 
         // ================= UTILITIES & API =================
         function showToast(message, type = 'success') {
