@@ -1,1001 +1,1582 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expiry Product Withdrawal Form - UUPL</title>
-    <!-- Tailwind CSS for modern dashboard UI -->
+    <title>UUPL Expiry Form Management</title>
+    
+    <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- html2pdf.js library for direct high-quality PDF downloads -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- Google Fonts: Inter and Hind Siliguri for beautiful English/Bangla rendering -->
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        print: ['Arial', 'Helvetica', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'floating': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                    }
+                }
+            }
+        }
+    </script>
 
     <style>
-        body {
-            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+        /* Smooth Scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Custom Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-scale-up { animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .toast-enter { animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        /* Modern Form Inputs */
+        .input-field {
+            @apply w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-800 transition-all duration-200 placeholder-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/10 hover:border-slate-300;
+        }
+        .input-label {
+            @apply mb-1.5 block text-sm font-semibold text-slate-700 tracking-tight;
         }
 
-        /* Strict Print Styles matching A4 dimensions */
+        /* Modern Tabs */
+        .tab-btn {
+            @apply relative overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 border border-transparent;
+        }
+        .tab-btn.active {
+            @apply bg-slate-900 text-white shadow-md border-slate-800;
+        }
+        .tab-btn:not(.active) {
+            @apply text-slate-500 hover:bg-slate-100 hover:text-slate-900;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ================= PRINT STYLES ================= */
+        /* WARNING: Do NOT alter this block to ensure PDF generation logic remains 100% exact */
+        #print-area { display: none; }
+        
         @media print {
-            body {
-                background: white !important;
-                color: black !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-area {
-                display: block !important;
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                box-shadow: none !important;
-                border: none !important;
-            }
+            @page { size: A4; margin: 0; }
+            body { background: white; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body > *:not(#print-area) { display: none !important; }
+            #print-area { display: block !important; width: 100%; }
             .print-page {
-                width: 210mm;
-                height: 297mm;
-                margin: 0 auto !important;
-                padding: 12mm 15mm !important;
-                page-break-after: always;
-                page-break-inside: avoid;
-                box-sizing: border-box;
-                position: relative;
-                background: white !important;
-                color: black !important;
-                border: none !important;
+                width: 210mm !important; height: 297mm !important; margin: 0 !important;
+                padding: 10mm !important; box-sizing: border-box !important;
+                page-break-after: always; box-shadow: none !important; background: white !important;
             }
-            table, tr, td, th {
-                border-color: black !important;
-                color: black !important;
-            }
-            #root-dashboard {
-                display: none !important;
-            }
-        }
-
-        /* Preview Screen Scaling styling */
-        .preview-container {
-            transform-origin: top center;
-            transition: transform 0.2s ease;
-        }
-
-        /* Red Controlled Copy stamp style */
-        .controlled-stamp {
-            border: 3px solid rgba(220, 38, 38, 0.8);
-            color: rgba(220, 38, 38, 0.9);
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 900;
-            text-shadow: 0.5px 0.5px 1px rgba(220, 38, 38, 0.1);
-            background-color: rgba(255, 255, 255, 0.9);
+            .print-page:last-child { page-break-after: auto; }
+            .dotted-line { border-bottom: 1px dotted black; display: inline-block; min-width: 50px; }
         }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
-    
-    <!-- MAIN INTERACTIVE DASHBOARD CONTAINER -->
-    <div id="root-dashboard" class="min-h-screen flex flex-col">
-        
-        <!-- Header Bar -->
-        <header class="bg-slate-900 border-b border-slate-800 py-3 px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div id="theme-icon-container" class="p-2 rounded-xl bg-teal-600 transition-all duration-300 shadow-md shadow-black/30">
-                    <svg class="w-5.5 h-5.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-lg font-extrabold tracking-wide text-white leading-tight">Expiry Product Withdrawal System</h1>
-                    <p class="text-[11px] text-slate-400 font-medium">UniMed UniHealth Pharmaceuticals Ltd (UUPL)</p>
-                </div>
-            </div>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col relative overflow-x-hidden selection:bg-brand-200 selection:text-brand-900">
 
-            <!-- Theme & Actions Toolbar -->
-            <div class="flex flex-wrap items-center gap-2">
-                
-                <!-- Color Theme Selector Panel -->
-                <div class="flex items-center bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700 gap-2 text-[10px]">
-                    <span class="text-slate-300 font-bold">থিম:</span>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="changeTheme('teal')" class="w-4.5 h-4.5 rounded-full bg-teal-600 border-2 border-white scale-110 transition-transform duration-200" title="Teal" id="btn-theme-teal"></button>
-                        <button onclick="changeTheme('blue')" class="w-4.5 h-4.5 rounded-full bg-blue-600 border-2 border-transparent opacity-65 transition-transform duration-200" title="Blue" id="btn-theme-blue"></button>
-                        <button onclick="changeTheme('emerald')" class="w-4.5 h-4.5 rounded-full bg-emerald-600 border-2 border-transparent opacity-65 transition-transform duration-200" title="Emerald" id="btn-theme-emerald"></button>
-                        <button onclick="changeTheme('rose')" class="w-4.5 h-4.5 rounded-full bg-rose-600 border-2 border-transparent opacity-65 transition-transform duration-200" title="Rose" id="btn-theme-rose"></button>
-                        <button onclick="changeTheme('indigo')" class="w-4.5 h-4.5 rounded-full bg-indigo-600 border-2 border-transparent opacity-65 transition-transform duration-200" title="Indigo" id="btn-theme-indigo"></button>
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <!-- App Header (Modern Glassmorphism) -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-pills text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-tight">UUPL Form Manager</h1>
+                        <p class="text-sm text-slate-500 font-medium">Ali Akbar's Workspace</p>
                     </div>
                 </div>
-
-                <button onclick="loadDemoData()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg flex items-center gap-1 transition shadow" id="action-demo-btn">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    ডেমো ডাটা
-                </button>
-                <button onclick="resetToBlank()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-1.5 px-3 rounded-lg transition shadow">
-                    ফর্ম খালি করুন
-                </button>
-                <button onclick="downloadPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-1.5 px-4 rounded-lg flex items-center gap-1 transition-all duration-300 shadow hover:scale-[1.02]" id="download-btn-main">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                    পিডিএফ ডাউনলোড
-                </button>
+                <!-- Optional: User avatar or secondary actions could go here -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                </div>
             </div>
-        </header>
-
-        <!-- Main Workspace (Split Screen) -->
-        <div class="flex-1 flex flex-col lg:flex-row">
             
-            <!-- LEFT SIDE: Inputs and Product Manager (LIGHT THEME) -->
-            <div class="w-full lg:w-[42%] bg-slate-50 border-r border-slate-200 p-4 overflow-y-auto max-h-[calc(100vh-62px)] text-slate-800 shadow-inner">
-                
-                <!-- General Document Information Block -->
-                <div class="bg-white rounded-xl p-4 mb-4 border border-slate-200 shadow-sm">
-                    <h3 class="font-bold text-teal-700 mb-3 flex items-center gap-2 text-xs uppercase tracking-wider border-b border-slate-150 pb-1.5 theme-text">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        জেনারেল ফর্ম ডিটেইলস (Metadata)
-                    </h3>
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Name of Sales Center</label>
-                            <input type="text" id="input-salesCenter" placeholder="যেমন: Sylhet" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Date</label>
-                            <input type="text" id="input-docDate" placeholder="যেমন: 04-04-2026" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Document No.</label>
-                            <input type="text" id="input-docNo" value="F-MRK-8.2.1-006" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <div>
-                                <label class="block text-slate-500 font-bold mb-0.5 text-[10px]">Revision</label>
-                                <input type="text" id="input-revision" value="See QISS" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                            </div>
-                            <div>
-                                <label class="block text-slate-500 font-bold mb-0.5 text-[10px]">Issue Date</label>
-                                <input type="text" id="input-issueDate" value="See QISS" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chemist & Handover Details Block -->
-                <div class="bg-white rounded-xl p-4 mb-4 border border-slate-200 shadow-sm">
-                    <h3 class="font-bold text-teal-700 mb-3 flex items-center gap-2 text-xs uppercase tracking-wider border-b border-slate-150 pb-1.5 theme-text">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        কেমিস্ট, এমপিও এবং হস্তান্তর তথ্য
-                    </h3>
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div class="col-span-2">
-                            <label class="block text-slate-500 font-bold mb-0.5">Chemist Pharmacy Name (English)</label>
-                            <input type="text" id="input-chemistName" placeholder="যেমন: Al-Baraka Pharmacy" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block text-slate-500 font-bold mb-0.5">Chemist Address (English)</label>
-                            <input type="text" id="input-chemistAddress" placeholder="যেমন: Mirboxtula, Sylhet" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Full Name of MPO/ASM</label>
-                            <input type="text" id="input-mpoName" placeholder="যেমন: Md. Ali Akbar" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">MPO Mobile No.</label>
-                            <input type="text" id="input-mpoMobile" placeholder="যেমন: 01989997046" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Handed over by (Chemist Rep)</label>
-                            <input type="text" id="input-handedOverBy" placeholder="যেমন: Sayem Ahmed" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Taken over by (UUPL Rep)</label>
-                            <input type="text" id="input-takenOverBy" placeholder="যেমন: Akabir" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div class="col-span-2 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 mt-1">
-                            <div>
-                                <label class="block text-slate-500 font-bold mb-0.5">Replaced Invoice No.</label>
-                                <input type="text" id="input-invoiceNo" placeholder="যেমন: 12563" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                            </div>
-                            <div>
-                                <label class="block text-slate-500 font-bold mb-0.5">Invoice Date</label>
-                                <input type="text" id="input-invoiceDate" placeholder="যেমন: 06-04-2026" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                            </div>
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block text-slate-500 font-bold mb-0.5">Action Taken</label>
-                            <input type="text" id="input-actionTaken" placeholder="যেমন: Replacement / Adjust" oninput="syncMetadata()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-bold placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Preview Options Box -->
-                <div class="bg-white rounded-xl p-3 mb-4 border border-slate-200 shadow-sm flex flex-col gap-2.5 text-xs">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" id="controlledCopyToggle" checked onchange="toggleControlledCopy(this.checked)" class="w-4 h-4 rounded text-red-600 bg-slate-100 border-slate-300 focus:ring-red-500" />
-                            <label htmlFor="controlledCopyToggle" class="text-slate-700 font-bold cursor-pointer select-none">Controlled Copy সিল দেখান</label>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" id="colorizeFormToggle" onchange="toggleColorize(this.checked)" class="w-4 h-4 rounded text-teal-600 bg-slate-100 border-slate-300 focus:ring-teal-500" />
-                            <label htmlFor="colorizeFormToggle" class="text-amber-700 font-extrabold cursor-pointer select-none">প্রিভিউ রঙিন করুন</label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Product Input Form -->
-                <div class="bg-white rounded-xl p-4 mb-4 border border-slate-200 shadow-sm">
-                    <h3 class="font-bold text-teal-700 mb-3 flex items-center gap-2 text-xs uppercase tracking-wider border-b border-slate-150 pb-1.5 theme-text">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        নতুন প্রোডাক্ট যোগ করুন
-                    </h3>
-                    <form onsubmit="handleProductSubmit(event)" class="grid grid-cols-2 gap-2.5 text-xs">
-                        <div class="col-span-2">
-                            <label class="block text-slate-500 font-bold mb-0.5">Product Name *</label>
-                            <input type="text" id="prod-name" placeholder="যেমন: pladex 75mg" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Pack Size *</label>
-                            <input type="text" id="prod-packSize" placeholder="যেমন: 30" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Batch No.</label>
-                            <input type="text" id="prod-batchNo" placeholder="যেমন: 2B5038" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Mfg Date</label>
-                            <input type="text" id="prod-mfgDate" placeholder="যেমন: 02-24" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Expiry Date</label>
-                            <input type="text" id="prod-expDate" placeholder="যেমন: 01-26" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Quantity (পরিমাণ) *</label>
-                            <input type="number" id="prod-quantity" placeholder="যেমন: 15" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">Trade Price *</label>
-                            <input type="number" step="0.01" id="prod-tradePrice" placeholder="যেমন: 360" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input" />
-                        </div>
-                        <div class="col-span-2">
-                            <label class="block text-slate-500 font-bold mb-0.5">Business Unit</label>
-                            <select id="prod-category" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 font-black focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-200 focus:border-teal-600 theme-input">
-                                <option value="UHP">UHP (UniHealth)</option>
-                                <option value="UMP">UMP (UniMed)</option>
-                                <option value="UD">UD (UniDerma)</option>
-                                <option value="NL">NL (NeuLiva)</option>
-                                <option value="UH">UH (UniHerbal)</option>
-                            </select>
-                        </div>
-                        <div class="col-span-2 pt-1.5">
-                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition-all duration-300 flex items-center justify-center gap-1 text-xs theme-btn">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                প্রোডাক্ট তালিকায় যুক্ত করুন
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Product List Table in Sidebar -->
-                <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-xs uppercase tracking-wider">
-                            প্রোডাক্ট তালিকা
-                        </h3>
-                        <span id="grand-total-badge" class="text-xs font-black bg-teal-100 text-teal-800 border-teal-200 border px-2.5 py-0.5 rounded-full transition-all duration-300 shadow-inner theme-badge">
-                            মোট: ৳0.00
-                        </span>
-                    </div>
-                    <div id="products-list-container" class="space-y-2.5 max-h-[350px] overflow-y-auto pr-1">
-                        <!-- Products generated dynamically -->
-                    </div>
-                </div>
-
-                <!-- Bottom Print Button -->
-                <button onclick="downloadPDF()" class="mt-4 w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-3 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 shadow hover:scale-[1.01] text-xs theme-btn">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-3a2 2 0 00-2-2H9a2 2 0 00-2 2v3a2 2 0 002 2zm0 0V9a2 2 0 012-2h6a2 2 0 012 2v8"/></svg>
-                    ফরমটি এখনই প্রিন্ট করুন
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-2 pb-4 overflow-x-auto no-scrollbar" aria-label="Tabs">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn active flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-chart-pie opacity-80"></i> ড্যাশবোর্ড
                 </button>
-            </div>
-
-            <!-- RIGHT SIDE: Visual A4 Preview Panel -->
-            <div class="flex-1 bg-slate-950 p-6 overflow-y-auto max-h-[calc(100vh-62px)] flex flex-col items-center">
+                <button onclick="switchTab('list')" id="tab-btn-list" class="tab-btn flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-layer-group opacity-80"></i> ফর্ম তালিকা
+                </button>
                 
-                <!-- Preview Toolbar -->
-                <div class="w-full max-w-[210mm] mb-4 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-100">
-                    <div class="flex items-center gap-1.5 text-amber-400 font-bold">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        লাইভ প্রিন্ট লেআউট প্রিভিউ (<span id="preview-status-txt">স্ট্যান্ডার্ড ব্ল্যাক/হোয়াইট</span>)
+                <div class="w-px h-6 bg-slate-200 mx-2 self-center hidden md:block"></div>
+                
+                <button onclick="switchTab('details')" id="tab-btn-details" class="tab-btn hidden items-center gap-2 whitespace-nowrap" disabled>
+                    <span class="flex items-center justify-center w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs font-bold mr-1 tab-num">1</span> ফর্ম বিস্তারিত
+                </button>
+                <button onclick="switchTab('products')" id="tab-btn-products" class="tab-btn hidden items-center gap-2 whitespace-nowrap" disabled>
+                    <span class="flex items-center justify-center w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs font-bold mr-1 tab-num">2</span> প্রোডাক্টস
+                    <span id="product-badge" class="ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none bg-brand-100 text-brand-700 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('preview')" id="tab-btn-preview" class="tab-btn hidden items-center gap-2 whitespace-nowrap" disabled>
+                    <span class="flex items-center justify-center w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-xs font-bold mr-1 tab-num">3</span> প্রিভিউ
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- ================= TAB 0: DASHBOARD ================= -->
+        <div id="tab-dashboard" class="animate-slide-up block space-y-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Summary Cards -->
+                <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 flex flex-col relative overflow-hidden group hover:border-brand-300 transition-colors">
+                    <div class="absolute top-0 right-0 p-6 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-file-contract text-6xl text-brand-600"></i>
                     </div>
-                    <div class="flex items-center gap-4">
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-400">জুম সাইজ:</span>
-                            <input type="range" min="40" max="100" value="75" oninput="changeZoom(this.value)" class="w-24 cursor-pointer accent-teal-500" />
-                            <span id="zoom-txt" class="font-bold text-teal-400 text-right w-8">75%</span>
-                        </div>
-                        <div class="text-slate-400 border-l border-slate-700 pl-2">
-                            প্রয়োজনীয় পেজ: <span id="pages-count-badge" class="font-black text-white bg-teal-600 px-1.5 py-0.5 rounded text-[10px]">1</span>
-                        </div>
+                    <div class="p-3 bg-brand-50 text-brand-600 rounded-xl w-fit mb-4">
+                        <i class="fa-solid fa-file-contract text-lg"></i>
                     </div>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">মোট ফর্ম</p>
+                    <h3 class="text-3xl font-extrabold text-slate-900" id="dash-total-forms">0</h3>
                 </div>
 
-                <!-- SCALED CONTAINER FOR SCREEN VIEW -->
-                <div class="w-full flex flex-col items-center overflow-x-auto">
-                    <div id="preview-pages-container" class="preview-container flex flex-col gap-8 pb-10" style="transform: scale(0.75); width: 210mm;">
-                        <!-- Pages will render dynamically here -->
+                <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 flex flex-col relative overflow-hidden group hover:border-emerald-300 transition-colors">
+                    <div class="absolute top-0 right-0 p-6 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-money-bill-wave text-6xl text-emerald-600"></i>
                     </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl w-fit mb-4">
+                        <i class="fa-solid fa-money-bill-wave text-lg"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">সর্বমোট উইথড্রাল ভ্যালু</p>
+                    <h3 class="text-3xl font-extrabold text-slate-900" id="dash-total-value">Tk. 0.00</h3>
                 </div>
 
+                <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 flex flex-col relative overflow-hidden group hover:border-amber-300 transition-colors">
+                    <div class="absolute top-0 right-0 p-6 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-boxes-stacked text-6xl text-amber-600"></i>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl w-fit mb-4">
+                        <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">মোট প্রোডাক্ট এন্ট্রি</p>
+                    <h3 class="text-3xl font-extrabold text-slate-900" id="dash-total-products">0</h3>
+                </div>
             </div>
 
+            <!-- Month Filter Panel -->
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="p-6 md:px-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/50">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-brand-500"></i> গ্রুপ ভিত্তিক রিটার্ন অ্যানালাইসিস
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-1">নির্দিষ্ট মাস সিলেক্ট করে ওই মাসের রিটার্ন ভ্যালুর রিপোর্ট চেক করুন।</p>
+                    </div>
+                    <div class="w-full md:w-64">
+                        <select id="dashMonthSelect" onchange="handleMonthFilterChange()" class="input-field shadow-sm bg-white font-semibold cursor-pointer">
+                            <option value="all">সব মাস (All Months)</option>
+                            <!-- Dynamically loaded -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-6 md:px-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wide">ভ্যালু সামারি</h4>
+                        <span id="selected-month-lbl" class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full shadow-sm">All Months</span>
+                    </div>
+                    <div id="group-summary-list" class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
         </div>
 
-    </div>
-
-    <!-- HIDDEN ABSOLUTE CONTAINERS FOR PRINT/HTML2PDF GENERATION -->
-    <div id="pdf-download-area" class="hidden">
-        <!-- Render copy of pages exactly here before capturing PDF -->
-    </div>
-
-
-    <script>
-        // GLOBAL STATE
-        let products = [];
-        let activeTheme = 'teal';
-        let colorizeFormPreview = false;
-        let showControlledCopy = true;
-        let zoomPercent = 75;
-
-        // Theme Style Mapping config
-        const themes = {
-            teal: {
-                accentIconBg: 'bg-teal-600',
-                btnBg: 'bg-teal-600 hover:bg-teal-700',
-                accentText: 'text-teal-700',
-                accentBorder: 'border-teal-200',
-                badgeBg: 'bg-teal-100 text-teal-800 border-teal-200',
-                previewBorderColor: 'border-teal-700',
-                previewTableAccent: 'bg-teal-50',
-                previewHeaderBg: 'bg-teal-50/70'
-            },
-            blue: {
-                accentIconBg: 'bg-blue-600',
-                btnBg: 'bg-blue-600 hover:bg-blue-700',
-                accentText: 'text-blue-700',
-                accentBorder: 'border-blue-200',
-                badgeBg: 'bg-blue-100 text-blue-800 border-blue-200',
-                previewBorderColor: 'border-blue-700',
-                previewTableAccent: 'bg-blue-50',
-                previewHeaderBg: 'bg-blue-50/70'
-            },
-            emerald: {
-                accentIconBg: 'bg-emerald-600',
-                btnBg: 'bg-emerald-600 hover:bg-emerald-700',
-                accentText: 'text-emerald-700',
-                accentBorder: 'border-emerald-200',
-                badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                previewBorderColor: 'border-emerald-700',
-                previewTableAccent: 'bg-emerald-50',
-                previewHeaderBg: 'bg-emerald-50/70'
-            },
-            rose: {
-                accentIconBg: 'bg-rose-600',
-                btnBg: 'bg-rose-600 hover:bg-rose-700',
-                accentText: 'text-rose-700',
-                accentBorder: 'border-rose-200',
-                badgeBg: 'bg-rose-100 text-rose-800 border-rose-200',
-                previewBorderColor: 'border-rose-700',
-                previewTableAccent: 'bg-rose-50',
-                previewHeaderBg: 'bg-rose-50/70'
-            },
-            indigo: {
-                accentIconBg: 'bg-indigo-600',
-                btnBg: 'bg-indigo-600 hover:bg-indigo-700',
-                accentText: 'text-indigo-700',
-                accentBorder: 'border-indigo-200',
-                badgeBg: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-                previewBorderColor: 'border-indigo-700',
-                previewTableAccent: 'bg-indigo-50',
-                previewHeaderBg: 'bg-indigo-50/70'
-            }
-        };
-
-        // Real PDF Demo products data
-        const DEMO_PRODUCTS = [
-            { id: '1', name: 'Akmpa-25', packSize: '10', batchNo: '705048', mfgDate: '04-24', expDate: '03-26', quantity: 10, tradePrice: 24.50, category: 'UHP', value: '24.50' },
-            { id: '2', name: 'Renoser-800', packSize: '20', batchNo: '205100', mfgDate: '04-24', expDate: '03-26', quantity: 10, tradePrice: 85.00, category: 'UHP', value: '42.50' },
-            { id: '3', name: 'Adempa-M-5/500', packSize: '30', batchNo: '1188', mfgDate: '10-23', expDate: '09-25', quantity: 20, tradePrice: 42.00, category: 'UHP', value: '28.00' },
-            { id: '4', name: 'Seroquet-100', packSize: '30', batchNo: '2B5038', mfgDate: '02-24', expDate: '01-26', quantity: 30, tradePrice: 112.50, category: 'UMP', value: '112.50' },
-            { id: '5', name: 'Seroquet ER-50', packSize: '30', batchNo: '41336', mfgDate: '09-23', expDate: '08-25', quantity: 30, tradePrice: 95.00, category: 'UMP', value: '95.00' },
-            { id: '6', name: 'klabid ER-500', packSize: '07', batchNo: '205145', mfgDate: '04-24', expDate: '03-26', quantity: 7, tradePrice: 135.00, category: 'UD', value: '135.00' },
-            { id: '7', name: 'Nebicard-5', packSize: '36', batchNo: '25151', mfgDate: '05-24', expDate: '04-26', quantity: 8, tradePrice: 18.20, category: 'UD', value: '4.04' },
-            { id: '8', name: 'Vital-D-20,000', packSize: '02', batchNo: 'Y0187', mfgDate: '04-23', expDate: '03-25', quantity: 2, tradePrice: 55.00, category: 'NL', value: '55.00' },
-            { id: '9', name: 'Prazopress-1', packSize: '30', batchNo: 'YJ184', mfgDate: '10-23', expDate: '09-25', quantity: 39, tradePrice: 32.40, category: 'UH', value: '42.12' },
-            { id: '10', name: 'Adlina-5', packSize: '30', batchNo: 'YK242', mfgDate: '11-23', expDate: '10-25', quantity: 5, tradePrice: 48.00, category: 'UH', value: '8.00' },
-            { id: '11', name: 'Refigel Cream', packSize: '20g', batchNo: 'Z6071', mfgDate: '05-24', expDate: '10-25', quantity: 1, tradePrice: 110.00, category: 'UHP', value: '5.50' },
-            { id: '12', name: 'Urtizin-25', packSize: '100', batchNo: '705079', mfgDate: '04-24', expDate: '03-26', quantity: 65, tradePrice: 14.50, category: 'UHP', value: '9.43' },
-            { id: '13', name: 'Seroquet-25', packSize: '30', batchNo: 'YG223', mfgDate: '06-23', expDate: '06-25', quantity: 15, tradePrice: 30.00, category: 'UMP', value: '15.00' },
-            { id: '14', name: 'Pratopress-2', packSize: '30', batchNo: '265023', mfgDate: '05-24', expDate: '04-26', quantity: 30, tradePrice: 40.00, category: 'UD', value: '40.00' },
-            { id: '15', name: 'Provair', packSize: '30', batchNo: '205113', mfgDate: '03-24', expDate: '02-26', quantity: 20, tradePrice: 35.00, category: 'NL', value: '23.33' },
-            { id: '16', name: 'Flexirun-40', packSize: '30', batchNo: 'HEE 002', mfgDate: '05-24', expDate: '04-26', quantity: 30, tradePrice: 80.00, category: 'UH', value: '80.00' }
-        ];
-
-        // VALUE COMPUTATION FORMULA: Value = (Trade Price / Pack Size) * Quantity
-        function calculateValue(packSizeStr, tradePriceVal, quantityVal) {
-            const pack = parseFloat(packSizeStr) || 1;
-            const tp = parseFloat(tradePriceVal) || 0;
-            const qty = parseFloat(quantityVal) || 0;
-            const divisor = pack > 0 ? pack : 1;
-            return ((tp / divisor) * qty).toFixed(2);
-        }
-
-        // LOAD EXPERIMENTAL DEMO DATA
-        function loadDemoData() {
-            products = JSON.parse(JSON.stringify(DEMO_PRODUCTS));
+        <!-- ================= TAB 1: FORM LIST & SEARCH ================= -->
+        <div id="tab-list" class="hidden animate-slide-up space-y-6">
             
-            document.getElementById('input-salesCenter').value = 'Sylhet';
-            document.getElementById('input-docDate').value = '04-04-2026';
-            document.getElementById('input-chemistName').value = 'Al-Baraka Pharmacy';
-            document.getElementById('input-chemistAddress').value = 'Mirboxtula, Sylhet';
-            document.getElementById('input-mpoName').value = 'Md. Ali Akbar';
-            document.getElementById('input-mpoMobile').value = '01989997046';
-            document.getElementById('input-handedOverBy').value = 'Sayem Ahmed';
-            document.getElementById('input-takenOverBy').value = 'Akabir';
-            document.getElementById('input-invoiceNo').value = '12563';
-            document.getElementById('input-invoiceDate').value = '06-04-2026';
-            document.getElementById('input-actionTaken').value = 'Replacement';
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white rounded-2xl shadow-soft border border-slate-200 p-5">
+                <div class="w-full sm:w-1/2 relative group">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors"></i>
+                    <input type="text" id="searchChemist" oninput="filterForms()" class="input-field pl-11 py-3 w-full shadow-sm text-base" placeholder="Chemist বা Pharmacy এর নাম দিয়ে খুঁজুন...">
+                </div>
+                <button onclick="createNewForm()" class="w-full sm:w-auto bg-slate-900 hover:bg-brand-600 text-white font-bold py-3 px-6 rounded-xl shadow-md shadow-slate-900/20 transition-all duration-300 flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-plus"></i> নতুন ফর্ম তৈরি করুন
+                </button>
+            </div>
 
-            render();
-        }
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-xs">
+                            <tr>
+                                <th class="px-6 py-4">Chemist Info</th>
+                                <th class="px-6 py-4 text-center">Date</th>
+                                <th class="px-6 py-4 text-center">Items</th>
+                                <th class="px-6 py-4 text-right">Total Value</th>
+                                <th class="px-6 py-4 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="form-list-body" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-form-state" class="p-16 text-center text-slate-500 hidden flex-col items-center justify-center">
+                    <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
+                        <i class="fa-solid fa-folder-open text-4xl text-slate-300"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 mb-1">কোনো ফর্ম পাওয়া যায়নি</h3>
+                    <p class="text-sm text-slate-500 mb-6">নতুন ফর্ম তৈরি করতে উপরের বাটনে ক্লিক করুন।</p>
+                    <button onclick="createNewForm()" class="text-brand-600 font-semibold hover:text-brand-700 transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-right"></i> Start Creating
+                    </button>
+                </div>
+            </div>
+        </div>
 
-        // RE-INITIALIZE BLANK FORM STATE
-        function resetToBlank() {
-            if (confirm('আপনি কি ফর্মের সব ডাটা মুছে সম্পূর্ণ খালি করতে চান?')) {
-                products = [];
-                
-                document.getElementById('input-salesCenter').value = '';
-                document.getElementById('input-docDate').value = '';
-                document.getElementById('input-chemistName').value = '';
-                document.getElementById('input-chemistAddress').value = '';
-                document.getElementById('input-mpoName').value = '';
-                document.getElementById('input-mpoMobile').value = '';
-                document.getElementById('input-handedOverBy').value = '';
-                document.getElementById('input-takenOverBy').value = '';
-                document.getElementById('input-invoiceNo').value = '';
-                document.getElementById('input-invoiceDate').value = '';
-                document.getElementById('input-actionTaken').value = '';
-
-                render();
-            }
-        }
-
-        // ADD NEW PRODUCT HANDLER
-        function handleProductSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('prod-name').value.trim();
-            const packSize = document.getElementById('prod-packSize').value.trim();
-            const batchNo = document.getElementById('prod-batchNo').value.trim();
-            const mfgDate = document.getElementById('prod-mfgDate').value.trim();
-            const expDate = document.getElementById('prod-expDate').value.trim();
-            const quantity = parseFloat(document.getElementById('prod-quantity').value) || 0;
-            const tradePrice = parseFloat(document.getElementById('prod-tradePrice').value) || 0;
-            const category = document.getElementById('prod-category').value;
-
-            if (!name || quantity <= 0 || tradePrice <= 0) {
-                alert('অনুগ্রহ করে প্রোডাক্টের নাম, সংখ্যা এবং ট্রেড প্রাইস পূরণ করুন।');
-                return;
-            }
-
-            const value = calculateValue(packSize, tradePrice, quantity);
-
-            const item = {
-                id: Date.now().toString(),
-                name,
-                packSize: packSize || '-',
-                batchNo: batchNo || '-',
-                mfgDate: mfgDate || '-',
-                expDate: expDate || '-',
-                quantity,
-                tradePrice,
-                category,
-                value
-            };
-
-            products.push(item);
-
-            // Reset only product form inputs
-            document.getElementById('prod-name').value = '';
-            document.getElementById('prod-packSize').value = '';
-            document.getElementById('prod-batchNo').value = '';
-            document.getElementById('prod-mfgDate').value = '';
-            document.getElementById('prod-expDate').value = '';
-            document.getElementById('prod-quantity').value = '';
-            document.getElementById('prod-tradePrice').value = '';
-            document.getElementById('prod-category').value = 'UHP';
-
-            render();
-        }
-
-        // INLINE EDIT DYNAMIC VALUES
-        function updateProductField(id, field, value) {
-            products = products.map(p => {
-                if (p.id === id) {
-                    p[field] = value;
-                    if (field === 'quantity' || field === 'tradePrice' || field === 'packSize') {
-                        p.value = calculateValue(p.packSize, p.tradePrice, p.quantity);
-                        
-                        // Update individual value label directly in DOM to avoid focus loss
-                        const valLabel = document.getElementById(`val-${id}`);
-                        if (valLabel) {
-                            valLabel.textContent = parseFloat(p.value).toFixed(2);
-                        }
-                    }
-                }
-                return p;
-            });
+        <!-- ================= TAB 2: FORM DETAILS (ACTIVE FORM) ================= -->
+        <div id="tab-details" class="hidden animate-slide-up space-y-6 max-w-5xl mx-auto">
             
-            updateTotalsBadgeOnly();
-            renderPreviewPages();
-        }
+            <!-- Alert Banner -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-start gap-3">
+                <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5"></i>
+                <div>
+                    <h4 class="text-sm font-bold text-indigo-900">Active Form Editing</h4>
+                    <p class="text-xs text-indigo-700 mt-1">Your changes are auto-saved. Fill up the details below to proceed to the products section.</p>
+                </div>
+            </div>
 
-        // REMOVE SELECTED PRODUCT
-        function removeProduct(id) {
-            products = products.filter(p => p.id !== id);
-            render();
-        }
-
-        // ZOOM SLIDER CONTROLLER
-        function changeZoom(val) {
-            zoomPercent = val;
-            document.getElementById('zoom-txt').textContent = `${val}%`;
-            document.getElementById('preview-pages-container').style.transform = `scale(${val / 100})`;
-        }
-
-        // CONTROLLED WATERMARK TOGGLER
-        function toggleControlledCopy(checked) {
-            showControlledCopy = checked;
-            renderPreviewPages();
-        }
-
-        // COLORIZE PREVIEW MODAL
-        function toggleColorize(checked) {
-            colorizeFormPreview = checked;
-            document.getElementById('preview-status-txt').textContent = checked ? 'রঙিন প্রিভিউ' : 'স্ট্যান্ডার্ড ব্ল্যাক/হোয়াইট';
-            renderPreviewPages();
-        }
-
-        // CHANGE SIDEBAR VISUAL THEME
-        function changeTheme(themeName) {
-            activeTheme = themeName;
-            
-            // Reset active styles on theme buttons
-            ['teal', 'blue', 'emerald', 'rose', 'indigo'].forEach(name => {
-                const btn = document.getElementById(`btn-theme-${name}`);
-                if (name === themeName) {
-                    btn.className = btn.className.replace('border-transparent opacity-65', 'border-white scale-110');
-                } else {
-                    btn.className = btn.className.replace('border-white scale-110', 'border-transparent opacity-65');
-                }
-            });
-
-            updateThemeStyles();
-        }
-
-        // RE-CALCULATE GRAND TOTAL ON SEPARATE MUTATIONS
-        function updateTotalsBadgeOnly() {
-            const grandTotal = products.reduce((acc, p) => acc + (parseFloat(p.value) || 0), 0).toFixed(2);
-            document.getElementById('grand-total-badge').textContent = `মোট: ৳${grandTotal}`;
-        }
-
-        // SYNC THEME CLASSES ON THE SIDEBAR PANEL
-        function updateThemeStyles() {
-            const token = themes[activeTheme];
-            
-            // Icon Background
-            const iconCont = document.getElementById('theme-icon-container');
-            iconCont.className = `p-2 rounded-xl transition-all duration-300 shadow-md shadow-black/30 ${token.accentIconBg}`;
-
-            // Heading Accent Texts
-            document.querySelectorAll('.theme-text').forEach(el => {
-                el.className = el.className.replace(/text-\w+-\d+/g, '').trim();
-                el.classList.add(token.accentText);
-            });
-
-            // Submission Buttons
-            document.querySelectorAll('.theme-btn').forEach(el => {
-                el.className = el.className.replace(/bg-\w+-\d+ hover:bg-\w+-\d+/g, '').trim();
-                el.classList.add(token.btnBg.split(' ')[0], token.btnBg.split(' ')[1]);
-            });
-
-            // Dynamic badges
-            const badge = document.getElementById('grand-total-badge');
-            badge.className = `text-xs font-black px-2.5 py-0.5 rounded-full transition-all duration-300 border ${token.badgeBg} theme-badge`;
-        }
-
-        // CHUNKER FOR PAGES (strict 10 rows maximum per page)
-        function chunkProducts() {
-            const chunks = [];
-            const itemsPerPage = 10;
-            if (products.length === 0) {
-                chunks.push([]);
-            } else {
-                for (let i = 0; i < products.length; i += itemsPerPage) {
-                    chunks.push(products.slice(i, i + itemsPerPage));
-                }
-            }
-            return chunks;
-        }
-
-        // MAIN CORE METADATA VALUES LIVE SYNCER
-        function syncMetadata() {
-            const fields = [
-                { id: 'salesCenter', default: '........................' },
-                { id: 'docDate', default: '........................' },
-                { id: 'docNo', default: '........................' },
-                { id: 'revision', default: '........................' },
-                { id: 'issueDate', default: '........................' },
-                { id: 'chemistName', default: '...................................................' },
-                { id: 'chemistAddress', default: '...................................................' },
-                { id: 'mpoName', default: '...........................................' },
-                { id: 'mpoMobile', default: '.........................' },
-                { id: 'handedOverBy', default: '\u00a0' },
-                { id: 'takenOverBy', default: '\u00a0' },
-                { id: 'actionTaken', default: '...........................................' },
-                { id: 'invoiceNo', default: '........................' },
-                { id: 'invoiceDate', default: '........................' }
-            ];
-
-            fields.forEach(field => {
-                const val = document.getElementById(`input-${field.id}`).value || field.default;
-                document.querySelectorAll(`.preview-${field.id}`).forEach(el => {
-                    el.textContent = val;
-                });
-            });
-        }
-
-        // RENDER SIDEBAR LIST OF PRODUCTS
-        function renderLeftProductList() {
-            const container = document.getElementById('products-list-container');
-            if (products.length === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs font-medium">কোনো প্রোডাক্ট যুক্ত করা হয়নি। ফর্মটি ফাঁকা প্রিভিউ হবে।</div>`;
-                return;
-            }
-            
-            const token = themes[activeTheme];
-            container.innerHTML = products.map((p, index) => {
-                return `
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-[11px] relative group flex flex-col gap-1.5 hover:border-slate-350 transition-colors">
-                        <div class="flex items-center justify-between border-b border-slate-150 pb-1">
-                            <span class="font-black text-slate-900">#${index+1} ${p.name}</span>
-                            <button onclick="removeProduct('${p.id}')" class="text-red-500 hover:text-red-700 transition" title="রিমুভ করুন">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                </svg>
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-regular fa-building text-brand-500"></i> General Information</h2>
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="input-label">Name of the Sales Center</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-location-dot absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="salesCenter" class="input-field pl-10" placeholder="e.g., Sylhet Depot" oninput="saveActiveForm()">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="input-label">Date</label>
+                        <input type="date" id="formDate" class="input-field" oninput="saveActiveForm()">
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="input-label !mb-0">Chemist Name & Address (Expired products received from)</label>
+                            <button onclick="formatChemistDetails()" id="btn-format-chemist" class="text-xs bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 font-bold shadow-sm hover:shadow">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Format Text
                             </button>
                         </div>
-                        <div class="grid grid-cols-4 gap-1.5 text-[10px]">
-                            <div>
-                                <label class="block text-[9px] text-slate-500 font-bold mb-0.5">প্যাক সাইজ</label>
-                                <input type="text" value="${p.packSize}" oninput="updateProductField('${p.id}', 'packSize', this.value)" class="bg-white border border-slate-300 rounded px-1 py-0.5 text-slate-900 font-bold w-full text-center focus:border-slate-400 focus:outline-none" />
-                            </div>
-                            <div>
-                                <label class="block text-[9px] text-slate-500 font-bold mb-0.5">ব্যাচ নম্বর</label>
-                                <input type="text" value="${p.batchNo}" oninput="updateProductField('${p.id}', 'batchNo', this.value)" class="bg-white border border-slate-300 rounded px-1 py-0.5 text-slate-900 font-bold w-full text-center focus:border-slate-400 focus:outline-none" />
-                            </div>
-                            <div>
-                                <label class="block text-[9px] text-slate-500 font-bold mb-0.5">Qty</label>
-                                <input type="number" value="${p.quantity}" oninput="updateProductField('${p.id}', 'quantity', this.value)" class="bg-white border border-slate-300 rounded px-1 py-0.5 text-emerald-750 font-black w-full text-center focus:border-slate-400 focus:outline-none" />
-                            </div>
-                            <div>
-                                <label class="block text-[9px] text-slate-500 font-bold mb-0.5">TP (মোট)</label>
-                                <input type="number" step="0.01" value="${p.tradePrice}" oninput="updateProductField('${p.id}', 'tradePrice', this.value)" class="bg-white border border-slate-300 rounded px-1 py-0.5 text-amber-700 font-black w-full text-right pr-1 focus:border-slate-400 focus:outline-none" />
-                            </div>
+                        <textarea id="chemistDetails" rows="2" class="input-field resize-none leading-relaxed" placeholder="Enter chemist name and full address... (e.g. Al-Madina Pharmacy, Zindabazar, Sylhet)" oninput="saveActiveForm()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-signature text-brand-500"></i> Signatures & Representatives</h2>
+                </div>
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-5 bg-slate-50 rounded-xl p-5 border border-slate-100">
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 pb-2">UUPL Team (MPO/ASM)</h3>
+                        <div>
+                            <label class="input-label">Form filled by (Full Name)</label>
+                            <input type="text" id="filledBy" class="input-field bg-white" placeholder="Name of MPO/ASM" oninput="saveActiveForm()">
                         </div>
-                        <div class="flex items-center justify-between text-[10px] border-t border-slate-150 pt-1 text-slate-500 font-semibold">
-                            <span>ইউনিট: <span class="${token.accentText} font-black">${p.category}</span></span>
-                            <span>মূল্য (Value): <span class="text-emerald-600 font-extrabold">৳<span id="val-${p.id}">${parseFloat(p.value).toFixed(2)}</span></span></span>
+                        <div>
+                            <label class="input-label">Mobile No.</label>
+                            <input type="text" id="filledByMobile" class="input-field bg-white font-mono text-sm" placeholder="017XXXXXXX" oninput="saveActiveForm()">
                         </div>
                     </div>
-                `;
-            }).join('');
+                    
+                    <div class="space-y-5 bg-slate-50 rounded-xl p-5 border border-slate-100">
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2 border-b border-slate-200 pb-2">Handed & Taken Over</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="input-label">Handed by (Chemist)</label>
+                                <input type="text" id="handedBy" class="input-field bg-white" placeholder="Name" oninput="saveActiveForm()">
+                            </div>
+                            <div>
+                                <label class="input-label">Mobile No.</label>
+                                <input type="text" id="handedByMobile" class="input-field bg-white font-mono text-sm" placeholder="017XXXXXXX" oninput="saveActiveForm()">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="input-label">Taken by (UUPL)</label>
+                                <input type="text" id="takenBy" class="input-field bg-white" placeholder="Name" oninput="saveActiveForm()">
+                            </div>
+                            <div>
+                                <label class="input-label">Mobile No.</label>
+                                <input type="text" id="takenByMobile" class="input-field bg-white font-mono text-sm" placeholder="017XXXXXXX" oninput="saveActiveForm()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-5 bg-blue-50/50 rounded-xl p-5 border border-blue-100">
+                        <h3 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-2 border-b border-blue-200/50 pb-2">Invoice Replacement Detail</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="input-label text-blue-900">Replaced vide invoice No.</label>
+                                <input type="text" id="invoiceNo" class="input-field bg-white border-blue-200 focus:ring-blue-500/20" placeholder="Invoice Number" oninput="saveActiveForm()">
+                            </div>
+                            <div>
+                                <label class="input-label text-blue-900">Invoice Date</label>
+                                <input type="date" id="invoiceDate" class="input-field bg-white border-blue-200 focus:ring-blue-500/20" oninput="saveActiveForm()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/50 border-b border-slate-100 px-6 py-4 flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-users-gear text-brand-500"></i> Group Value Signatures</h2>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <p class="text-sm text-slate-500 mb-5 bg-slate-50 p-3 rounded-lg border border-slate-100">Note: Financial values are auto-calculated from the products list. Enter the corresponding personnel names for each group.</p>
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-xs tracking-wider">
+                            <tr>
+                                <th class="px-5 py-3 rounded-l-lg w-24">Group</th>
+                                <th class="px-5 py-3">Full Name of MPO</th>
+                                <th class="px-5 py-3">Full Name of ASM</th>
+                                <th class="px-5 py-3 rounded-r-lg">Action Taken</th>
+                            </tr>
+                        </thead>
+                        <tbody id="group-details-body" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="switchTab('list')" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-xl transition-colors shadow-sm">
+                    Back to List
+                </button>
+                <button onclick="switchTab('products')" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-8 rounded-xl shadow-md shadow-brand-500/30 transition-all duration-300 flex items-center gap-2 transform hover:-translate-y-0.5">
+                    Continue to Products <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: PRODUCTS (ACTIVE FORM) ================= -->
+        <div id="tab-products" class="hidden animate-slide-up space-y-6">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 bg-white rounded-2xl shadow-soft border border-slate-200 p-6">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Product Entries</h2>
+                    <p class="text-sm text-slate-500 mt-1">Add all expired products corresponding to this form.</p>
+                </div>
+                <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+                    <input type="file" id="aiFileInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    <button onclick="document.getElementById('aiFileInput').click()" id="btn-scan-ai" class="flex-1 sm:flex-none bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-camera-viewfinder"></i> AI Scan Image
+                    </button>
+                    <button onclick="openModal()" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-plus"></i> Add Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-soft border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-50/80 text-slate-600 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
+                            <tr>
+                                <th class="px-5 py-4">Product Name</th>
+                                <th class="px-5 py-4">Grp</th>
+                                <th class="px-5 py-4 text-center">Batch</th>
+                                <th class="px-5 py-4 text-center">Mfg / Exp</th>
+                                <th class="px-5 py-4 text-right">Pack</th>
+                                <th class="px-5 py-4 text-right">Qty</th>
+                                <th class="px-5 py-4 text-right">TP (Tk)</th>
+                                <th class="px-5 py-4 text-right">Total Value</th>
+                                <th class="px-5 py-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-list-body" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="empty-state" class="p-16 text-center text-slate-500 hidden flex-col items-center justify-center">
+                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
+                        <i class="fa-solid fa-box-open text-3xl text-slate-300"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 mb-1">No products added yet</h3>
+                    <p class="text-sm text-slate-500 mb-4">Start by adding a product manually or scan an invoice.</p>
+                    <button onclick="openModal()" class="text-brand-600 font-bold hover:text-brand-700 transition-colors flex items-center gap-1.5 underline underline-offset-4">Add your first product</button>
+                </div>
+            </div>
+            
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="switchTab('details')" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Details
+                </button>
+                <button onclick="switchTab('preview')" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-8 rounded-xl shadow-md shadow-brand-500/30 transition-all duration-300 flex items-center gap-2 transform hover:-translate-y-0.5">
+                    Generate PDF Preview <i class="fa-regular fa-file-pdf"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: PREVIEW ================= -->
+        <div id="tab-preview" class="hidden animate-slide-up space-y-6">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-soft border border-slate-200 p-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-print"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Print Preview Ready</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Verify the document below. Multi-page layout is automatically handled.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button onclick="switchTab('products')" class="flex-1 sm:flex-none bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-5 rounded-xl transition-colors shadow-sm">
+                        Edit
+                    </button>
+                    <button onclick="window.print()" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-print"></i> Print Document
+                    </button>
+                </div>
+            </div>
+
+            <!-- Virtual Paper Container -->
+            <div class="bg-slate-200/80 p-6 sm:p-10 rounded-2xl flex flex-col items-center gap-10 overflow-y-auto max-h-[75vh] border border-slate-300 shadow-inner" id="screen-preview-container">
+                <!-- Pages injected here by JS matching the #print-area -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= MODAL: ADD PRODUCT ================= -->
+    <div id="productModal" class="fixed inset-0 z-[60] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0 duration-300" id="modalBackdrop"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-floating transition-all sm:my-8 sm:w-full sm:max-w-2xl opacity-0 scale-95 duration-300" id="modalPanel">
+                    
+                    <div class="bg-white border-b border-slate-100 px-6 py-5 flex justify-between items-center">
+                        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2" id="modal-title">
+                            <i class="fa-solid fa-box-open text-brand-500"></i> Add Expired Product
+                        </h3>
+                        <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors bg-slate-50 hover:bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="px-6 py-6">
+                        <form id="productForm" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <input type="hidden" id="editIndex" value="-1">
+                            
+                            <div class="sm:col-span-2">
+                                <label class="input-label">Product Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="pName" required class="input-field shadow-sm" placeholder="e.g. Algin 50mg Tablet">
+                            </div>
+                            
+                            <div>
+                                <label class="input-label">Product Group <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <select id="pGroup" required class="input-field shadow-sm appearance-none cursor-pointer">
+                                        <option value="" disabled selected>Select Group</option>
+                                        <option value="UHP">UHP</option>
+                                        <option value="UMP">UMP</option>
+                                        <option value="UD">UD</option>
+                                        <option value="NUV">NUV</option>
+                                        <option value="S&N">S&N</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="input-label">Batch No.</label>
+                                <!-- Modified here to force upper case -->
+                                <input type="text" id="pBatch" class="input-field shadow-sm" placeholder="Code (Optional)" oninput="this.value = this.value.toUpperCase()">
+                            </div>
+
+                            <div>
+                                <label class="input-label">Mfg. Date</label>
+                                <input type="month" id="pMfg" class="input-field shadow-sm text-slate-600" title="Select Manufacturing Month/Year">
+                            </div>
+
+                            <div>
+                                <label class="input-label">Expiry Date</label>
+                                <input type="month" id="pExp" class="input-field shadow-sm text-slate-600" title="Select Expiry Month/Year">
+                            </div>
+
+                            <div class="sm:col-span-2 border-t border-slate-100 my-1"></div>
+
+                            <div>
+                                <label class="input-label">Pack Size <span class="text-red-500">*</span></label>
+                                <input type="number" id="pPack" required min="1" class="input-field shadow-sm font-mono text-base" placeholder="e.g. 30" oninput="calculateValue()">
+                            </div>
+
+                            <div>
+                                <label class="input-label">Return Qty <span class="text-red-500">*</span></label>
+                                <input type="number" id="pQty" required min="1" step="any" class="input-field shadow-sm font-mono text-base bg-amber-50/30" placeholder="e.g. 5" oninput="calculateValue()">
+                            </div>
+
+                            <div>
+                                <label class="input-label">Trade Price (Tk.) <span class="text-red-500">*</span></label>
+                                <input type="number" id="pTP" required min="0" step="0.01" class="input-field shadow-sm font-mono text-base" placeholder="0.00" oninput="calculateValue()">
+                            </div>
+                            
+                            <div class="bg-gradient-to-br from-brand-50 to-indigo-50 border border-brand-100 rounded-xl flex flex-col justify-center px-5 py-3 shadow-sm">
+                                <div class="flex items-center gap-2 mb-0.5">
+                                    <i class="fa-solid fa-calculator text-brand-500 text-xs"></i>
+                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Value</span>
+                                </div>
+                                <span class="text-2xl font-black text-brand-700 tracking-tight" id="pCalcValue">Tk. 0.00</span>
+                            </div>
+
+                        </form>
+                    </div>
+                    
+                    <div class="bg-slate-50/80 px-6 py-5 flex flex-col sm:flex-row-reverse gap-3 rounded-b-2xl border-t border-slate-100">
+                        <button type="button" onclick="saveProduct(true)" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                            Save Product
+                        </button>
+                        <button type="button" onclick="saveProduct(false)" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-md">
+                            Save & Add Next
+                        </button>
+                        <button type="button" onclick="closeModal()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-5 rounded-xl transition-colors sm:mr-auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CUSTOM CONFIRMATION DIALOG MODAL ================= -->
+    <div id="customConfirmModal" class="fixed inset-0 z-[70] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-floating transition-all sm:my-8 sm:w-full sm:max-w-md animate-scale-up border border-slate-100">
+                    <div class="bg-white px-6 pb-6 pt-6 text-center">
+                        <div class="mx-auto flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-red-50 mb-4 border border-red-100">
+                            <i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2" id="confirmTitle">Confirm Action</h3>
+                        <p class="text-sm text-slate-500" id="confirmText">Are you sure you want to proceed?</p>
+                    </div>
+                    <div class="bg-slate-50 px-6 py-4 flex gap-3 border-t border-slate-100">
+                        <button type="button" id="confirmYesBtn" class="flex-1 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 transition-colors">Yes, Delete</button>
+                        <button type="button" onclick="closeConfirm()" class="flex-1 rounded-xl bg-white border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTUAL PRINT DOM -->
+    <div id="print-area"></div>
+
+    <script>
+        const GROUPS = ['UHP', 'UMP', 'UD', 'NUV', 'S&N']; 
+        
+        let db = []; 
+        let activeFormId = null; 
+        let confirmCallback = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            migrateOldData(); 
+            loadDB();
+            switchTab('dashboard'); 
+        });
+
+        function migrateOldData() {
+            const oldDataStr = localStorage.getItem('uupl_form_state');
+            if (oldDataStr) {
+                try {
+                    const oldData = JSON.parse(oldDataStr);
+                    const newForm = {
+                        id: generateUUID(),
+                        createdAt: new Date().toISOString(),
+                        ...oldData
+                    };
+                    
+                    if(oldData.products?.length > 0 || oldData.details?.chemistDetails) {
+                        db = [newForm];
+                        localStorage.setItem('uupl_forms_db', JSON.stringify(db));
+                    }
+                    localStorage.removeItem('uupl_form_state');
+                } catch (e) {
+                    console.error("Migration error", e);
+                }
+            }
         }
 
-        // HTML PAGE TEMPLATE BUILDER FOR LIVE PREVIEW AND PDF EXPORT
-        function buildPageHtml(pageItems, pageIndex, totalPages, token) {
-            const pageBorderClass = colorizeFormPreview ? `border-2 ${token.previewBorderColor}` : 'border border-slate-200';
-            const tableHeaderClass = colorizeFormPreview ? `${token.previewHeaderBg} text-slate-800` : 'bg-gray-100 text-black';
-            const docTitleColor = colorizeFormPreview ? token.accentText : 'text-gray-900';
+        function loadDB() {
+            const savedDb = localStorage.getItem('uupl_forms_db');
+            if (savedDb) {
+                try {
+                    db = JSON.parse(savedDb);
+                } catch (e) {
+                    console.error("Error loading DB", e);
+                    db = [];
+                }
+            }
+        }
 
-            // Calculate category subtotals for this page
-            const totals = { UHP: 0, UMP: 0, UD: 0, NL: 0, UH: 0 };
-            pageItems.forEach(item => {
-                const cat = item.category || 'UHP';
-                const val = parseFloat(item.value) || 0;
-                if (totals[cat] !== undefined) {
-                    totals[cat] += val;
+        function saveDB() {
+            localStorage.setItem('uupl_forms_db', JSON.stringify(db));
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function getActiveForm() {
+            return db.find(f => f.id === activeFormId);
+        }
+
+        // ================= CUSTOM CONFIRM MODAL CONTROLLERS =================
+        function showConfirm(title, text, callback) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmText').innerText = text;
+            confirmCallback = callback;
+            
+            const yesBtn = document.getElementById('confirmYesBtn');
+            yesBtn.onclick = () => {
+                if(confirmCallback) confirmCallback();
+                closeConfirm();
+            };
+            
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirm() {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        // ================= ADVANCED SUMMARY DASHBOARD LOGIC =================
+        function updateDashboard() {
+            let totalForms = db.length;
+            let totalValue = 0;
+            let totalProducts = 0;
+            
+            db.forEach(form => {
+                totalProducts += form.products.length;
+                form.products.forEach(p => {
+                    const val = (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty);
+                    totalValue += val;
+                });
+            });
+
+            document.getElementById('dash-total-forms').innerText = totalForms;
+            document.getElementById('dash-total-value').innerText = `Tk. ${formatMoney(totalValue)}`;
+            document.getElementById('dash-total-products').innerText = totalProducts;
+
+            populateMonthDropdown();
+            handleMonthFilterChange();
+        }
+
+        function populateMonthDropdown() {
+            const selector = document.getElementById('dashMonthSelect');
+            const previousVal = selector.value;
+            
+            let uniqueMonthsSet = new Set();
+            db.forEach(form => {
+                if (form.details.formDate) {
+                    const d = new Date(form.details.formDate);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    uniqueMonthsSet.add(key);
                 }
             });
 
-            // Pad items up to 10 rows
-            const rowsHtml = [];
-            for (let i = 0; i < 10; i++) {
-                const row = pageItems[i];
-                if (row) {
-                    const rowBg = colorizeFormPreview && i % 2 === 1 ? token.previewTableAccent : '';
-                    rowsHtml.push(`
-                        <tr class="border-b border-black h-[22.5px] font-medium ${rowBg}">
-                            <td class="border-r border-black px-1.5 py-0.5 text-left font-bold truncate max-w-[150px]">${row.name}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-center">${row.packSize}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-center font-semibold text-[9px]">${row.batchNo}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-center">${row.mfgDate}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-center font-bold">${row.expDate}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-center font-bold">${row.quantity}</td>
-                            <td class="border-r border-black px-1 py-0.5 text-right pr-2 font-mono">${parseFloat(row.tradePrice).toFixed(2)}</td>
-                            <td class="px-1 py-0.5 text-right pr-2 font-mono font-bold">${parseFloat(row.value).toFixed(2)}</td>
-                        </tr>
-                    `);
+            const sortedMonths = Array.from(uniqueMonthsSet).sort().reverse();
+            
+            selector.innerHTML = `<option value="all">সব মাস (All Months)</option>`;
+            sortedMonths.forEach(m => {
+                const [y, mo] = m.split('-');
+                const d = new Date(y, parseInt(mo)-1);
+                const readableName = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                selector.innerHTML += `<option value="${m}">${readableName}</option>`;
+            });
+
+            if (Array.from(selector.options).some(opt => opt.value === previousVal)) {
+                selector.value = previousVal;
+            } else {
+                selector.value = 'all';
+            }
+        }
+
+        function handleMonthFilterChange() {
+            const selector = document.getElementById('dashMonthSelect');
+            const selectedMonth = selector.value;
+            const labelEl = document.getElementById('selected-month-lbl');
+            
+            if (selectedMonth === 'all') {
+                labelEl.innerText = "সব মাসের রিপোর্ট (All Months)";
+            } else {
+                const [y, mo] = selectedMonth.split('-');
+                const d = new Date(y, parseInt(mo)-1);
+                labelEl.innerText = d.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + " রিপোর্ট";
+            }
+
+            calculateAndRenderMonthSummary(selectedMonth);
+        }
+
+        function calculateAndRenderMonthSummary(selectedMonth) {
+            let groupValues = { 'UHP': 0, 'UMP': 0, 'UD': 0, 'NUV': 0, 'S&N': 0, 'Others': 0 };
+            let totalValueForMonth = 0;
+
+            db.forEach(form => {
+                let match = false;
+                if (selectedMonth === 'all') {
+                    match = true;
+                } else if (form.details.formDate) {
+                    const d = new Date(form.details.formDate);
+                    const formMonthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    if (formMonthKey === selectedMonth) match = true;
+                }
+
+                if (match) {
+                    form.products.forEach(p => {
+                        const val = (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty);
+                        totalValueForMonth += val;
+                        
+                        if (groupValues[p.group] !== undefined) {
+                            groupValues[p.group] += val;
+                        } else {
+                            groupValues['Others'] += val;
+                        }
+                    });
+                }
+            });
+
+            const groupContainer = document.getElementById('group-summary-list');
+            groupContainer.innerHTML = '';
+            
+            const groupColors = {
+                'UHP': 'bg-blue-500', 'UMP': 'bg-violet-500', 'UD': 'bg-pink-500', 
+                'NUV': 'bg-amber-500', 'S&N': 'bg-emerald-500', 'Others': 'bg-slate-400'
+            };
+
+            const sortedGroups = Object.keys(groupValues).sort((a, b) => groupValues[b] - groupValues[a]);
+
+            sortedGroups.forEach(g => {
+                const val = groupValues[g];
+                if (val > 0 || totalValueForMonth === 0) { 
+                    const percentage = totalValueForMonth > 0 ? ((val / totalValueForMonth) * 100).toFixed(1) : 0;
+                    const colorClass = groupColors[g] || 'bg-slate-400';
+                    
+                    groupContainer.innerHTML += `
+                        <div class="flex flex-col gap-2 p-4 rounded-xl bg-white border border-slate-100 shadow-sm hover:shadow transition-shadow">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full ${colorClass}"></div>
+                                    <span class="font-extrabold text-slate-800">${g}</span>
+                                </div>
+                                <span class="font-bold text-slate-900">Tk. ${formatMoney(val)}</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                                <div class="${colorClass} h-full rounded-full transition-all duration-1000 ease-out" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="text-right text-xs font-semibold text-slate-400">${percentage}% of total</div>
+                        </div>
+                    `;
+                }
+            });
+
+            groupContainer.innerHTML += `
+                <div class="col-span-1 md:col-span-2 pt-6 flex justify-between items-center border-t border-slate-200 mt-2">
+                    <span class="text-base font-bold text-slate-500 uppercase tracking-widest">Total Value</span>
+                    <span class="text-2xl font-black text-brand-700 bg-brand-50 px-4 py-1.5 rounded-lg border border-brand-100">Tk. ${formatMoney(totalValueForMonth)}</span>
+                </div>
+            `;
+        }
+
+        // ================= FORM LIST LOGIC =================
+        function renderFormList(searchTerm = '') {
+            const tbody = document.getElementById('form-list-body');
+            const emptyState = document.getElementById('empty-form-state');
+            tbody.innerHTML = '';
+
+            const filteredDb = db.filter(f => 
+                (f.details.chemistDetails || '').toLowerCase().includes(searchTerm.toLowerCase())
+            ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); 
+
+            if (filteredDb.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                
+                filteredDb.forEach(form => {
+                    let totalVal = 0;
+                    form.products.forEach(p => totalVal += (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty));
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80 transition-colors group cursor-default';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 whitespace-normal min-w-[220px]">
+                            <p class="font-bold text-slate-800 line-clamp-2 text-sm leading-snug">${form.details.chemistDetails || 'Unnamed Chemist'}</p>
+                            <p class="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1"><i class="fa-solid fa-location-dot text-slate-400"></i> ${form.details.salesCenter || 'Location N/A'}</p>
+                        </td>
+                        <td class="px-6 py-4 text-center font-medium text-slate-600">${formatDateReadable(form.details.formDate) || '-'}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="bg-indigo-50 text-indigo-600 border border-indigo-100 px-2.5 py-1 rounded-md text-xs font-bold inline-block">${form.products.length} Items</span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-black text-slate-800">Tk. ${formatMoney(totalVal)}</td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex items-center justify-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
+                                <button onclick="previewFormDirectly('${form.id}')" title="Preview" class="w-8 h-8 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center justify-center"><i class="fa-solid fa-eye"></i></button>
+                                <button onclick="editForm('${form.id}')" title="Edit" class="w-8 h-8 rounded-lg text-brand-600 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition-colors flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteForm('${form.id}')" title="Delete" class="w-8 h-8 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function filterForms() {
+            renderFormList(document.getElementById('searchChemist').value);
+        }
+
+        function createNewForm() {
+            activeFormId = generateUUID();
+            const newForm = {
+                id: activeFormId,
+                createdAt: new Date().toISOString(),
+                details: {
+                    salesCenter: '', formDate: '', chemistDetails: '',
+                    filledBy: '', filledByMobile: '', handedBy: '', handedByMobile: '',
+                    takenBy: '', takenByMobile: '', invoiceNo: '', invoiceDate: '',
+                    groupMeta: {}
+                },
+                products: []
+            };
+            GROUPS.forEach(g => newForm.details.groupMeta[g] = { mpo: '', asm: '', action: '' });
+            
+            db.push(newForm);
+            saveDB();
+            
+            loadFormToUI(newForm);
+            enableEditorTabs();
+            switchTab('details');
+            showToast('New blank form created', 'success');
+        }
+
+        function editForm(id) {
+            activeFormId = id;
+            const form = getActiveForm();
+            loadFormToUI(form);
+            enableEditorTabs();
+            switchTab('details');
+        }
+
+        function previewFormDirectly(id) {
+            activeFormId = id;
+            const form = getActiveForm();
+            loadFormToUI(form);
+            enableEditorTabs();
+            switchTab('preview');
+        }
+
+        function deleteForm(id) {
+            showConfirm("ফর্ম মুছে ফেলুন", "আপনি কি এই ফর্মটি সম্পূর্ণ ডিলিট করতে চান? এই কাজ পরিবর্তনযোগ্য নয়।", () => {
+                db = db.filter(f => f.id !== id);
+                saveDB();
+                renderFormList(document.getElementById('searchChemist').value);
+                updateDashboard();
+                showToast('Form successfully deleted.', 'info');
+            });
+        }
+
+        // ================= ACTIVE FORM LOGIC =================
+        function enableEditorTabs() {
+            ['details', 'products', 'preview'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove('hidden');
+                btn.disabled = false;
+                btn.classList.add('flex');
+            });
+        }
+        
+        function disableEditorTabs() {
+            ['details', 'products', 'preview'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.add('hidden');
+                btn.disabled = true;
+                btn.classList.remove('flex');
+            });
+            activeFormId = null;
+        }
+
+        function loadFormToUI(form) {
+            const textFields = ['salesCenter', 'formDate', 'chemistDetails', 'filledBy', 'filledByMobile', 'handedBy', 'handedByMobile', 'takenBy', 'takenByMobile', 'invoiceNo', 'invoiceDate'];
+            textFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = form.details[id] || '';
+            });
+            
+            renderGroupMetaFields(form);
+            updateProductList(form);
+        }
+
+        function saveActiveForm() {
+            if(!activeFormId) return;
+            const form = getActiveForm();
+            
+            const textFields = ['salesCenter', 'formDate', 'chemistDetails', 'filledBy', 'filledByMobile', 'handedBy', 'handedByMobile', 'takenBy', 'takenByMobile', 'invoiceNo', 'invoiceDate'];
+            textFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) form.details[id] = el.value;
+            });
+
+            GROUPS.forEach(g => {
+                const safeG = g.replace('&', '');
+                const mpoEl = document.getElementById(`meta_mpo_${safeG}`);
+                const asmEl = document.getElementById(`meta_asm_${safeG}`);
+                const actEl = document.getElementById(`meta_act_${safeG}`);
+                
+                if (mpoEl) form.details.groupMeta[g].mpo = mpoEl.value;
+                if (asmEl) form.details.groupMeta[g].asm = asmEl.value;
+                if (actEl) form.details.groupMeta[g].action = actEl.value;
+            });
+
+            saveDB();
+        }
+
+        // ================= TAB NAVIGATION =================
+        function switchTab(tabName) {
+            if (activeFormId && ['details', 'products'].includes(tabName)) {
+                saveActiveForm();
+            }
+
+            ['dashboard', 'list', 'details', 'products', 'preview'].forEach(t => {
+                const content = document.getElementById(`tab-${t}`);
+                if(content) {
+                    content.classList.add('hidden');
+                    content.classList.remove('block');
+                }
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if(btn) btn.classList.remove('active');
+            });
+
+            const contentBlock = document.getElementById(`tab-${tabName}`);
+            contentBlock.classList.remove('hidden');
+            contentBlock.classList.add('block');
+            
+            // Re-trigger animation by removing and adding class
+            contentBlock.classList.remove('animate-slide-up');
+            void contentBlock.offsetWidth; // trigger reflow
+            contentBlock.classList.add('animate-slide-up');
+
+            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+
+            if (tabName === 'dashboard') {
+                disableEditorTabs();
+                loadDB();
+                updateDashboard();
+            } else if (tabName === 'list') {
+                disableEditorTabs();
+                loadDB();
+                renderFormList();
+            } else if (tabName === 'preview' && activeFormId) {
+                saveActiveForm();
+                updatePreview(getActiveForm());
+            }
+        }
+
+        // ================= PRODUCT MANAGEMENT =================
+        function renderGroupMetaFields(form) {
+            const tbody = document.getElementById('group-details-body');
+            tbody.innerHTML = '';
+            
+            GROUPS.forEach(g => {
+                const safeG = g.replace('&', '');
+                const data = form.details.groupMeta[g] || {mpo:'', asm:'', action:''};
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-5 py-3 font-extrabold text-slate-800">${g}</td>
+                    <td class="px-5 py-2"><input type="text" id="meta_mpo_${safeG}" value="${data.mpo}" class="input-field text-sm py-2 shadow-sm" oninput="saveActiveForm()"></td>
+                    <td class="px-5 py-2"><input type="text" id="meta_asm_${safeG}" value="${data.asm}" class="input-field text-sm py-2 shadow-sm" oninput="saveActiveForm()"></td>
+                    <td class="px-5 py-2"><input type="text" id="meta_act_${safeG}" value="${data.action}" class="input-field text-sm py-2 shadow-sm" oninput="saveActiveForm()"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function calculateValue() {
+            const tp = parseFloat(document.getElementById('pTP').value) || 0;
+            const pack = parseFloat(document.getElementById('pPack').value) || 1; 
+            const qty = parseFloat(document.getElementById('pQty').value) || 0;
+            const val = (tp / pack) * qty;
+            document.getElementById('pCalcValue').innerText = `Tk. ${formatMoney(val)}`;
+            return val;
+        }
+
+        function formatMonthYearInput(yyyy_mm) {
+            if(!yyyy_mm) return '';
+            const [y, m] = yyyy_mm.split('-');
+            if(y && m) return `${m}/${y.substring(2)}`;
+            return yyyy_mm;
+        }
+
+        function formatMoney(amount) {
+            return amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatDateReadable(dateStr) {
+            if(!dateStr) return '';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-GB');
+        }
+
+        function updateProductList(form = getActiveForm()) {
+            if(!form) return;
+            const tbody = document.getElementById('product-list-body');
+            const emptyState = document.getElementById('empty-state');
+            const badge = document.getElementById('product-badge');
+            
+            tbody.innerHTML = '';
+            badge.innerText = form.products.length;
+
+            if (form.products.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            form.products.forEach((p, index) => {
+                const val = (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors group';
+                
+                tr.innerHTML = `
+                    <td class="px-5 py-4 font-bold text-slate-800">${p.name}</td>
+                    <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">${p.group}</span></td>
+                    <td class="px-5 py-4 text-center font-mono text-xs text-slate-600">${p.batch || '-'}</td>
+                    <td class="px-5 py-4 text-center text-xs font-medium text-slate-500">${formatMonthYearInput(p.mfg)} / ${formatMonthYearInput(p.exp)}</td>
+                    <td class="px-5 py-4 text-right font-medium">${p.pack}</td>
+                    <td class="px-5 py-4 text-right font-bold text-slate-800">${p.qty}</td>
+                    <td class="px-5 py-4 text-right font-medium text-slate-600">${formatMoney(parseFloat(p.tp))}</td>
+                    <td class="px-5 py-4 text-right font-black text-brand-700 bg-brand-50/30">${formatMoney(val)}</td>
+                    <td class="px-5 py-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+                            <button onclick="editProduct(${index})" class="w-7 h-7 rounded text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="deleteProduct(${index})" class="w-7 h-7 rounded text-red-600 bg-red-50 hover:bg-red-100 transition-colors"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ================= MODAL LOGIC =================
+        function openModal() {
+            document.getElementById('productForm').reset();
+            document.getElementById('editIndex').value = '-1';
+            document.getElementById('pCalcValue').innerText = 'Tk. 0.00';
+            
+            const modal = document.getElementById('productModal');
+            const backdrop = document.getElementById('modalBackdrop');
+            const panel = document.getElementById('modalPanel');
+            
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            backdrop.classList.remove('opacity-0');
+            panel.classList.remove('opacity-0', 'scale-95');
+            panel.classList.add('animate-scale-up');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            const backdrop = document.getElementById('modalBackdrop');
+            const panel = document.getElementById('modalPanel');
+            
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('opacity-0', 'scale-95');
+            panel.classList.remove('animate-scale-up');
+            
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function saveProduct(closeModalAfterSave = true) {
+            const formDOM = document.getElementById('productForm');
+            if (!formDOM.checkValidity()) {
+                formDOM.reportValidity();
+                return;
+            }
+
+            const product = {
+                name: document.getElementById('pName').value,
+                group: document.getElementById('pGroup').value,
+                // Make sure to save as uppercase via JS logic as well for double safety
+                batch: document.getElementById('pBatch').value.toUpperCase(),
+                mfg: document.getElementById('pMfg').value, 
+                exp: document.getElementById('pExp').value, 
+                pack: document.getElementById('pPack').value,
+                qty: document.getElementById('pQty').value,
+                tp: document.getElementById('pTP').value,
+            };
+
+            const editIndex = parseInt(document.getElementById('editIndex').value);
+            const form = getActiveForm();
+            
+            if (editIndex >= 0) {
+                form.products[editIndex] = product;
+                showToast('Product updated successfully', 'success');
+            } else {
+                const existingIndex = form.products.findIndex(p => p.name.trim().toLowerCase() === product.name.trim().toLowerCase());
+                
+                if (existingIndex >= 0) {
+                    const oldQty = parseFloat(form.products[existingIndex].qty) || 0;
+                    const newQty = parseFloat(product.qty) || 0;
+                    form.products[existingIndex].qty = (oldQty + newQty).toString();
+                    showToast(`Quantity updated for "${form.products[existingIndex].name}"`, 'success');
                 } else {
-                    rowsHtml.push(`
-                        <tr class="border-b border-black h-[22.5px]">
-                            <td class="border-r border-black px-1.5 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="border-r border-black px-1 py-0.5">&nbsp;</td>
-                            <td class="px-1 py-0.5">&nbsp;</td>
-                        </tr>
-                    `);
+                    form.products.push(product);
+                    showToast('Product added successfully', 'success');
                 }
             }
 
+            saveDB();
+            updateProductList(form);
+
+            if (closeModalAfterSave) {
+                closeModal();
+            } else {
+                formDOM.reset();
+                document.getElementById('editIndex').value = '-1';
+                document.getElementById('pCalcValue').innerText = 'Tk. 0.00';
+                document.getElementById('pName').focus();
+            }
+        }
+
+        function editProduct(index) {
+            const form = getActiveForm();
+            const p = form.products[index];
+            
+            document.getElementById('editIndex').value = index;
+            document.getElementById('pName').value = p.name;
+            document.getElementById('pGroup').value = p.group;
+            document.getElementById('pBatch').value = p.batch;
+            document.getElementById('pMfg').value = p.mfg;
+            document.getElementById('pExp').value = p.exp;
+            document.getElementById('pPack').value = p.pack;
+            document.getElementById('pQty').value = p.qty;
+            document.getElementById('pTP').value = p.tp;
+            
+            calculateValue();
+            openModal();
+            document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-500"></i> Edit Product';
+        }
+
+        function deleteProduct(index) {
+            showConfirm("প্রোডাক্ট মুছে ফেলুন", "এই প্রোডাক্টটি লিস্ট থেকে রিমুভ করতে চান?", () => {
+                const form = getActiveForm();
+                form.products.splice(index, 1);
+                saveDB();
+                updateProductList(form);
+                showToast('Product removed', 'info');
+            });
+        }
+
+        // ================= DYNAMIC MULTI-PAGE PRINT GENERATOR =================
+        function generatePrintPageHTML(pageIndex, totalPages, productsChunk, chunkTotalsObj, form) {
+            let tableRowsHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const p = productsChunk[i];
+                if (p) {
+                    const val = (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty);
+                    tableRowsHTML += `
+                        <tr>
+                            <td style="border: 1px solid black; padding: 4px; text-align: left;">${p.name}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: center;">${p.pack}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: center;">${p.batch || ''}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: center;">${formatMonthYearInput(p.mfg) || ''}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: center;">${formatMonthYearInput(p.exp) || ''}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: center;">${p.qty}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: right;">${formatMoney(parseFloat(p.tp))}</td>
+                            <td style="border: 1px solid black; padding: 4px; text-align: right; padding-right: 6px;">${formatMoney(val)}</td>
+                        </tr>
+                    `;
+                } else {
+                    tableRowsHTML += `
+                        <tr>
+                            <td style="border: 1px solid black; padding: 4px;">&nbsp;</td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                            <td style="border: 1px solid black; padding: 4px;"></td>
+                        </tr>
+                    `;
+                }
+            }
+
+            let valueTableRows = '';
+            GROUPS.forEach(g => {
+                const sum = chunkTotalsObj.groups[g] || 0;
+                const meta = form.details.groupMeta[g] || {mpo: '', asm: '', action: ''};
+                const valStr = sum > 0 ? formatMoney(sum) : '';
+                
+                valueTableRows += `
+                    <tr>
+                        <td style="padding: 4px 0; vertical-align: bottom;">${g} Tk.: <span class="dotted-line" style="width: 60%;">${valStr}</span></td>
+                        <td style="padding: 4px 0; vertical-align: bottom;"><span class="dotted-line" style="width: 90%;">${meta.mpo}</span></td>
+                        <td style="padding: 4px 0; vertical-align: bottom;"><span class="dotted-line" style="width: 90%;">${meta.asm}</span></td>
+                        <td style="padding: 4px 0; vertical-align: bottom;"><span class="dotted-line" style="width: 90%;">${meta.action}</span></td>
+                    </tr>
+                `;
+            });
+
+            const grandTotalStr = chunkTotalsObj.total > 0 ? formatMoney(chunkTotalsObj.total) : '';
+
             return `
-                <div class="print-page bg-white text-black ${pageBorderClass} relative select-none transition-all duration-300" style="width: 210mm; height: 297mm; padding: 12mm 15mm; box-sizing: border-box; position: relative;">
-                    
-                    <!-- Header Section -->
-                    <div class="flex justify-between items-start border-b-2 border-black pb-2 relative">
-                        <div class="w-2/3">
-                            <h2 class="text-[20px] font-black tracking-tight leading-none" style="font-family: Georgia, serif">UniMed UniHealth</h2>
-                            <p class="text-[10px] font-semibold text-gray-800 tracking-wider">Pharmaceuticals Limited</p>
-                            <h1 class="text-[18px] font-extrabold tracking-tight mt-3 ${docTitleColor}">EXPIRY PRODUCT WITHDRAWAL FORM</h1>
-                            <p class="text-[9px] italic mt-1 font-medium text-gray-700">"No replacement will be made on expired Imported range of products"</p>
+            <div class="print-page bg-white shadow-xl mx-auto flex flex-col justify-between" style="font-family: 'Arial', sans-serif; color: black; font-size: 11px; line-height: 1.3;">
+                <div>
+                    <div style="display: grid; grid-template-columns: 18% 57% 25%; border: 1.5px solid black; margin-bottom: 12px;">
+                        <div style="border-right: 1.5px solid black; padding: 5px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <svg viewBox="0 0 100 120" style="width: 32px; height: auto; margin-bottom: 4px;" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="8" y="8" width="34" height="34" rx="4" stroke="black" stroke-width="8" fill="none" />
+                                <rect x="58" y="8" width="34" height="34" rx="4" stroke="black" stroke-width="8" fill="none" />
+                                <path d="M 8,52 L 32,52 L 32,85 L 44,85 L 44,65 L 56,65 L 56,85 L 68,85 L 68,52 L 92,52 L 92,92 A 20,20 0 0 1 72,112 L 28,112 A 20,20 0 0 1 8,92 Z" stroke="black" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+                            </svg>
+                            <div style="font-weight: bold; font-size: 11px; line-height: 1.1;">UniMed UniHealth</div>
+                            <div style="font-size: 9px;">Pharmaceuticals Ltd.</div>
                         </div>
-                        <div class="w-1/3 max-w-[170px] text-[8px] border border-black shrink-0 ${colorizeFormPreview ? 'bg-slate-50' : ''}">
-                            <div class="grid grid-cols-2 border-b border-black">
-                                <div class="p-1 font-bold border-r border-black">Doc No:</div>
-                                <div class="p-1 preview-docNo">........................</div>
-                            </div>
-                            <div class="grid grid-cols-2 border-b border-black">
-                                <div class="p-1 font-bold border-r border-black">Revision:</div>
-                                <div class="p-1 preview-revision">........................</div>
-                            </div>
-                            <div class="grid grid-cols-2 border-b border-black">
-                                <div class="p-1 font-bold border-r border-black">Issue Date:</div>
-                                <div class="p-1 preview-issueDate">........................</div>
-                            </div>
-                            <div class="grid grid-cols-2">
-                                <div class="p-1 font-bold border-r border-black">Page:</div>
-                                <div class="p-1 font-bold">Page ${pageIndex + 1} of ${totalPages}</div>
-                            </div>
+                        <div style="border-right: 1.5px solid black; padding: 5px; text-align: center; display: flex; flex-direction: column; justify-content: center;">
+                            <div style="font-weight: bold; font-size: 17px;">EXPIRY PRODUCT WITHDRAWAL FORM</div>
                         </div>
-                        ${showControlledCopy ? `
-                            <div class="controlled-stamp absolute top-[68px] right-2 text-[10px] px-2.5 py-1 text-red-600 border-2 border-red-600 uppercase tracking-wider font-extrabold rounded transform rotate-[-2deg] select-none opacity-85 z-10">
-                                CONTROLLED COPY
-                            </div>
-                        ` : ''}
+                        <div style="padding: 0; display: flex; flex-direction: column;">
+                            <div style="border-bottom: 1.5px solid black; padding: 3px 5px;">F-MRK-8.2.1-006</div>
+                            <div style="border-bottom: 1.5px solid black; padding: 3px 5px;">Revision: See QISS</div>
+                            <div style="border-bottom: 1.5px solid black; padding: 3px 5px;">Issue Date: See QISS</div>
+                            <div style="padding: 3px 5px;">Page ${pageIndex + 1} of ${totalPages}</div>
+                        </div>
                     </div>
 
-                    <!-- Meta details row -->
-                    <div class="flex justify-between items-center text-xs font-bold my-3.5 px-1">
-                        <div>Name of the Sales Center: <span class="border-b border-dotted border-black px-4 py-0.5 ml-1 text-gray-900 font-extrabold preview-salesCenter">........................</span></div>
-                        <div>Date: <span class="border-b border-dotted border-black px-4 py-0.5 ml-1 text-gray-900 font-extrabold preview-docDate">........................</span></div>
+                    <div style="text-align: center; font-weight: bold; margin-bottom: 8px; font-size: 11px;">
+                        *no replacement will be made on expired imported range of products*
                     </div>
 
-                    <div class="text-[9px] font-bold italic text-gray-800 mb-1 px-1">List of expired products:</div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <div style="flex-grow: 1;">
+                            Name of the Sales Center <span class="dotted-line" style="width: 70%;">${form.details.salesCenter}</span>
+                        </div>
+                        <div style="min-width: 150px;">
+                            Date: <span class="dotted-line" style="width: 100px;">${formatDateReadable(form.details.formDate)}</span>
+                        </div>
+                    </div>
 
-                    <!-- Table -->
-                    <table class="w-full border-collapse border border-black text-[10px] text-left">
+                    <div style="margin-bottom: 5px;">List of expired products</div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
                         <thead>
-                            <tr class="${tableHeaderClass} font-bold text-center border-b border-black">
-                                <th class="border-r border-black px-1.5 py-1.5 text-left w-[28%] font-extrabold">Products Name</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[9%] font-extrabold">Pack Size</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[11%] font-extrabold">Batch No</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[11%] font-extrabold">Mfg. Date</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[11%] font-extrabold">Expiry Date</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[9%] font-extrabold">Quantity</th>
-                                <th class="border-r border-black px-1 py-1.5 w-[11%] font-extrabold">Trade Price</th>
-                                <th class="px-1 py-1.5 w-[10%] font-extrabold">Value</th>
+                            <tr>
+                                <th style="width: 30%; border: 1px solid black; padding: 4px; font-weight: bold;">Products Name</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Pack Size</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Batch No</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Mfg. Date</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Expiry Date</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Quantity</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Trade Price</th>
+                                <th style="width: 10%; border: 1px solid black; padding: 4px; font-weight: bold;">Value</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${rowsHtml.join('')}
+                            ${tableRowsHTML}
                         </tbody>
                     </table>
 
-                    <div class="text-[9px] font-bold text-gray-900 my-1 px-1">Note: Loose strip and sample pack will not be accepted.</div>
-
-                    <!-- Middle Information (Chemist Address and value calculations) -->
-                    <div class="grid grid-cols-2 gap-4 mt-1 border border-black p-2 relative rounded-sm ${colorizeFormPreview ? 'bg-slate-50/30' : ''}">
-                        <div class="flex flex-col gap-2 border-r border-black/40 pr-2">
-                            <div class="relative min-h-[60px] pb-1 border-b border-black/10">
-                                <div class="text-[8px] font-bold text-gray-700">Expired products received from the Chemist: Name & Address:</div>
-                                <div class="text-[10px] font-black mt-1 text-gray-900 tracking-wide uppercase leading-tight preview-chemistName">...................................................</div>
-                                <div class="text-[9px] font-semibold text-gray-800 leading-tight preview-chemistAddress">...................................................</div>
-                            </div>
-                            <div class="text-[8px] font-medium leading-tight text-gray-700">
-                                <span class="font-bold">Handed over by:</span><br />
-                                On behalf of Chemist (Full Name) with Mobile No<br />
-                                <span class="text-[10px] font-extrabold text-gray-900 border-b border-dotted border-black/60 px-2 py-0.5 mt-0.5 inline-block min-w-[120px] preview-handedOverBy">&nbsp;</span>
-                            </div>
-                            <div class="text-[8px] font-medium leading-tight text-gray-700">
-                                <span class="font-bold">Taken over by:</span><br />
-                                On behalf of UUPL (Full Name)<br />
-                                <div class="flex items-center gap-1.5 mt-1">
-                                    <span class="text-[10px] font-extrabold text-gray-900 border-b border-dotted border-black/60 px-2 inline-block min-w-[70px] preview-takenOverBy">&nbsp;</span>
-                                    <span class="text-[8px] text-gray-500">Date:</span>
-                                    <span class="text-[9px] font-bold text-gray-900 border-b border-dotted border-black/60 px-2 inline-block preview-docDate">........................</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col justify-between pl-1">
-                            <div>
-                                <div class="text-[8px] font-bold text-gray-700">Form filled by:</div>
-                                <div class="text-[9px] font-bold text-gray-900 mt-0.5 leading-tight">
-                                    <span class="preview-mpoName">...........................................</span>
-                                    <span class="font-normal text-[8px] text-gray-600">(Full Name of MPO/ASM)</span>
-                                </div>
-                                <div class="text-[8px] font-bold text-gray-700">Mobile No: <span class="text-[9px] font-extrabold text-gray-900 border-b border-dotted border-black/60 px-2 preview-mpoMobile">.........................</span></div>
-                            </div>
-
-                            <div class="my-2">
-                                <div class="text-[8px] font-extrabold text-gray-800 uppercase mb-1">Products Value (TP) for this Page</div>
-                                <div class="grid grid-cols-2 gap-1 border border-black p-1.5 bg-gray-50/50 rounded-sm">
-                                    <div class="flex justify-between items-center text-[9px] font-bold border-b border-black/10 pb-0.5">
-                                        <span class="text-gray-700 font-bold">UHP (UniHealth) Tk:</span>
-                                        <span class="font-mono bg-white border border-black/20 px-1 py-0.5 min-w-[50px] text-right text-gray-900 font-extrabold">${totals.UHP > 0 ? totals.UHP.toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div class="flex justify-between items-center text-[9px] font-bold border-b border-black/10 pb-0.5">
-                                        <span class="text-gray-700 font-bold">UMP (UniMed) Tk:</span>
-                                        <span class="font-mono bg-white border border-black/20 px-1 py-0.5 min-w-[50px] text-right text-gray-900 font-extrabold">${totals.UMP > 0 ? totals.UMP.toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div class="flex justify-between items-center text-[9px] font-bold border-b border-black/10 pb-0.5">
-                                        <span class="text-gray-700 font-bold">UD (UniDerma) Tk:</span>
-                                        <span class="font-mono bg-white border border-black/20 px-1 py-0.5 min-w-[50px] text-right text-gray-900 font-extrabold">${totals.UD > 0 ? totals.UD.toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div class="flex justify-between items-center text-[9px] font-bold border-b border-black/10 pb-0.5">
-                                        <span class="text-gray-700 font-bold">NL (NeuLiva) Tk:</span>
-                                        <span class="font-mono bg-white border border-black/20 px-1 py-0.5 min-w-[50px] text-right text-gray-900 font-extrabold">${totals.NL > 0 ? totals.NL.toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div class="flex justify-between items-center text-[9px] font-bold col-span-2">
-                                        <span class="text-gray-700 font-bold">UH (UniHerbal) Tk:</span>
-                                        <span class="font-mono bg-white border border-black/20 px-1 py-0.5 min-w-[50px] text-right text-gray-900 font-extrabold">${totals.UH > 0 ? totals.UH.toFixed(2) : '0.00'}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-[8px] font-semibold text-gray-700">Full Name of MPO: <span class="text-[9px] font-extrabold text-gray-900 border-b border-dotted border-black/60 px-1 preview-mpoName">...........................................</span></div>
-                            <div class="text-[8px] font-bold text-gray-700 mt-1 flex items-center gap-1">Action Taken: <span class="border-b border-dotted border-black/60 px-3 py-0.5 text-gray-900 preview-actionTaken">...........................................</span></div>
-                        </div>
+                    <div style="margin-bottom: 5px;">Note: Loose strip and sample pack will not be accepted.</div>
+                    <div style="margin-bottom: 12px;">
+                        Expired products received from the Chemist: Name & Address: <span class="dotted-line" style="width: 50%;">${form.details.chemistDetails}</span>
+                        <div style="border-bottom: 1px dotted black; width: 100%; height: 12px;"></div>
                     </div>
 
-                    <!-- Bottom Notice & Signatures -->
-                    <div class="mt-3 text-[9px] leading-relaxed border border-black p-2.5 rounded-sm ${colorizeFormPreview ? 'bg-slate-50/50' : 'bg-gray-50/20'}">
-                        <div class="font-extrabold text-[10px] text-gray-900">To</div>
-                        <div class="font-extrabold text-[10px] text-gray-900 leading-tight">Sales Center In-charge,</div>
-                        <p class="text-gray-800 mt-1.5 leading-normal text-justify">
-                            Please arrange to collect the expired products from the chemist as per the list mentioned in this prescribed Form and ensure replacement by any product of equivalent value as per business group.
-                        </p>
-
-                        <!-- Signatures Row -->
-                        <div class="flex justify-between items-end mt-7 px-1">
-                            <div class="w-1/2">
-                                <div class="text-[9.5px] font-black text-gray-900 border-b border-dotted border-black/60 pb-0.5 inline-block min-w-[110px] text-center preview-takenOverBy">&nbsp;</div>
-                                <div class="text-[7.5px] text-gray-655 font-bold mt-1 leading-none">Sr. Sales Team Member of<br />the concerned territory</div>
-                            </div>
-                            <div class="w-1/2 text-right">
-                                <div class="border-b border-dotted border-black/60 pb-0.5 inline-block min-w-[150px] text-center">&nbsp;</div>
-                                <div class="text-[7.5px] text-gray-655 font-bold mt-1 leading-none">Signature of SCI with date</div>
-                            </div>
-                        </div>
-
-                        <!-- Invoice Replacement Line -->
-                        <div class="mt-3.5 pt-2.5 border-t border-black/10 text-[8.5px] font-semibold text-gray-850 flex flex-wrap items-center gap-1 justify-between">
-                            <div>
-                                Received expired products have been replaced vide Invoice No. <span class="border-b border-dotted border-black/60 px-3 font-bold text-gray-900 text-[10px] preview-invoiceNo">........................</span> Dated <span class="border-b border-dotted border-black/60 px-3 font-bold text-gray-900 text-[10px] preview-invoiceDate">........................</span>
-                            </div>
-                            <div class="flex gap-4 text-[7px] text-gray-500 font-bold tracking-tight shrink-0 uppercase">
-                                <span>Reviewed by: SEE QISS</span>
-                                <span>Approved By: SEE QISS</span>
-                            </div>
-                        </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px; line-height: 1.8;">
+                        <div>Form filled by: <span class="dotted-line" style="width: 60%;">${form.details.filledBy}</span> (Full Name of MPO/ASM)</div>
+                        <div>Mobile No.: <span class="dotted-line" style="width: 80%;">${form.details.filledByMobile}</span></div>
+                        <div>Handed over by: <span class="dotted-line" style="width: 70%;">${form.details.handedBy}</span></div>
+                        <div>Taken over by: <span class="dotted-line" style="width: 70%;">${form.details.takenBy}</span></div>
+                        <div style="padding-left: 20px;">On behalf of Chemist (Full Name) with Mobile No.<span class="dotted-line" style="width: 30%;">${form.details.handedByMobile}</span></div>
+                        <div>On behalf of UUPL (Full Name)<br>Mobile No.: <span class="dotted-line" style="width: 70%;">${form.details.takenByMobile}</span></div>
                     </div>
 
-                    <!-- Legal compliance notice block at footer border -->
-                    <div class="absolute bottom-[10mm] left-[15mm] right-[15mm] text-[6.5px] text-gray-500 leading-tight text-justify border-t border-gray-300 pt-1">
-                        If QISS cover sheet is not attached, then printed copies of this document are uncontrolled. Controlled copies must include the QISS cover sheet for revision information and stamped with "CONTROLLED COPY" in red with signature of the authorized person.
-                    </div>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left; width: 25%;">Products Value (Tk)</th>
+                                <th style="text-align: left; width: 25%;">Full Name of MPO</th>
+                                <th style="text-align: left; width: 30%;">Full Name of ASM</th>
+                                <th style="text-align: left; width: 20%;">Action Taken</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${valueTableRows}
+                            <tr style="font-weight: bold; font-size: 12px; background-color: #f8f9fa;">
+                                <td style="padding-top: 8px; border-top: 1px solid #ccc;">
+                                    Total Tk.: <span class="dotted-line" style="width: 60%; border-bottom: 2px solid black;">${grandTotalStr}</span>
+                                </td>
+                                <td style="border-top: 1px solid #ccc;"></td>
+                                <td style="border-top: 1px solid #ccc;"></td>
+                                <td style="border-top: 1px solid #ccc;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
 
+                    <div style="margin-bottom: 15px;">
+                        To<br>Sales Center In-charge.<br>
+                        Please arrange to collect the expired products from the chemist as per the list mentioned in this prescribed form and ensure replacement by any product of equivalent value as per business group.
+                    </div>
                 </div>
-            `;
+
+                <div>
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
+                        <div style="text-align: center; border-top: 1px solid black; padding-top: 5px; width: 250px;">
+                            Sr. Sales Team Member of<br>the concerned territory
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px;">
+                        <div style="flex-grow: 1;">
+                            Received expired products have been replaced vide invoice No. <span class="dotted-line" style="width: 30%;">${form.details.invoiceNo}</span> Dated <span class="dotted-line" style="width: 20%;">${formatDateReadable(form.details.invoiceDate)}</span>
+                        </div>
+                        <div style="text-align: center; border-top: 1px solid black; padding-top: 5px; width: 200px;">
+                            Signature of SCM with date
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; border: 1.5px solid black; margin-top: 10px; font-size: 10px;">
+                        <div style="border-right: 1.5px solid black; padding: 5px;">
+                            <div>Reviewed by:</div><br><br><div>SIT QSS</div>
+                        </div>
+                        <div style="border-right: 1.5px solid black; padding: 2px 10px; display: flex; align-items: center; text-align: center;">
+                            If QISS cover sheet is not attached, then printed copies of this document are uncontrolled. Controlled copies must include the QISS cover sheet for revision information and stamped with "CONTROLLED COPY" in red with signature of the authorized person.
+                        </div>
+                        <div style="padding: 5px;">
+                            <div>Approved By:</div><br><br><div>SEE QSS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
         }
 
-        // RENDER METHOD FOR PREVIEW CONTAINER
-        function renderPreviewPages() {
-            const chunks = chunkProducts();
-            const token = themes[activeTheme];
+        function updatePreview(form) {
+            if(!form) return;
+            const printContainer = document.getElementById('print-area');
+            const screenContainer = document.getElementById('screen-preview-container');
             
-            // Set required pages badge count
-            document.getElementById('pages-count-badge').textContent = chunks.length;
+            const totalProducts = form.products.length;
+            const itemsPerPage = 10;
+            const totalPages = Math.max(1, Math.ceil(totalProducts / itemsPerPage));
 
-            let previewHtml = '';
-            chunks.forEach((chunk, index) => {
-                previewHtml += buildPageHtml(chunk, index, chunks.length, token);
-            });
+            let fullHTML = '';
+            for (let i = 0; i < totalPages; i++) {
+                const chunk = form.products.slice(i * itemsPerPage, (i + 1) * itemsPerPage);
+                
+                let chunkTotalsObj = { groups: {}, total: 0 };
+                GROUPS.forEach(g => chunkTotalsObj.groups[g] = 0);
 
-            // Set screen preview area
-            document.getElementById('preview-pages-container').innerHTML = previewHtml;
+                chunk.forEach(p => {
+                    const val = (parseFloat(p.tp) / parseFloat(p.pack)) * parseFloat(p.qty);
+                    if (chunkTotalsObj.groups[p.group] !== undefined) {
+                        chunkTotalsObj.groups[p.group] += val;
+                    }
+                    chunkTotalsObj.total += val;
+                });
 
-            // Set hidden printer capture area
-            document.getElementById('pdf-download-area').innerHTML = previewHtml;
+                fullHTML += generatePrintPageHTML(i, totalPages, chunk, chunkTotalsObj, form);
+            }
 
-            // Immediately sync input strings to text node placeholders on dynamic rerender
-            syncMetadata();
+            printContainer.innerHTML = fullHTML;
+            screenContainer.innerHTML = fullHTML;
         }
 
-        // FULL RENDER MASTER
-        function render() {
-            updateTotalsBadgeOnly();
-            updateThemeStyles();
-            renderLeftProductList();
-            renderPreviewPages();
+
+        // ================= UTILITIES & API =================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-red-600' : 'bg-slate-900');
+            const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info');
+            
+            toast.className = `toast-enter flex items-center gap-3 ${bgClass} text-white px-5 py-3.5 rounded-xl shadow-floating border border-white/10`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg opacity-90"></i> <span class="font-bold text-sm tracking-wide">${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease-in reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         }
 
-        // NATIVE HIGH RESOLUTION PDF EXPORT FOR PHYSICAL PAPERS
-        function downloadPDF() {
-            const dlBtn = document.getElementById('download-btn-main');
-            const originalText = dlBtn.innerHTML;
+        async function fetchWithRetry(url, options, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
 
-            dlBtn.disabled = true;
-            dlBtn.innerHTML = `
-                <svg class="animate-spin h-3.5 w-3.5 text-white inline-block mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                পিডিএফ ডাউনলোড হচ্ছে...
-            `;
+        async function formatChemistDetails() {
+            const el = document.getElementById('chemistDetails');
+            const btn = document.getElementById('btn-format-chemist');
+            if(!el.value.trim()) {
+                showToast("Please enter some text to format.", "info"); return;
+            }
+            btn.disabled = true;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Formatting...`;
+            
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const prompt = "Format this chemist/pharmacy raw text into a clean professional string with 'Name, Full Address'. Remove redundant conversational words. Return ONLY the cleaned text.";
+                const payload = { contents: [{ parts: [{ text: prompt + "\n\nRaw text: " + el.value }] }] };
 
-            const printElement = document.getElementById('pdf-download-area');
-            printElement.classList.remove('hidden');
+                const data = await fetchWithRetry(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if(text) {
+                    el.value = text.trim();
+                    saveActiveForm();
+                    showToast("Formatted successfully!", "success");
+                }
+            } catch (err) { showToast("Failed to format text. Please try again.", "error");
+            } finally { btn.disabled = false; btn.innerHTML = originalHTML; }
+        }
 
-            const chemistVal = document.getElementById('input-chemistName').value.trim() || 'UniMed_UniHealth';
-            const cleanFileName = `${chemistVal.replace(/\s+/g, '_')}_Expiry_Withdrawal_Form.pdf`;
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const btn = document.getElementById('btn-scan-ai');
+            btn.disabled = true;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Scanning Image...`;
+            showToast("AI is analyzing the document...", "info");
 
-            const opt = {
-                margin:       0,
-                filename:     cleanFileName,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, letterRendering: true, logging: false },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64Data = e.target.result.split(',')[1];
+                await extractProductsFromImage(base64Data, file.type);
+                event.target.value = '';
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
             };
-
-            html2pdf().set(opt).from(printElement).save().then(() => {
-                printElement.classList.add('hidden');
-                dlBtn.disabled = false;
-                dlBtn.innerHTML = originalText;
-            }).catch(err => {
-                console.error("PDF generation failed:", err);
-                printElement.classList.add('hidden');
-                dlBtn.disabled = false;
-                dlBtn.innerHTML = originalText;
-                alert('পিডিএফ ফাইল তৈরিতে কোনো সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
-            });
+            reader.readAsDataURL(file);
         }
 
-        // ON INITIAL LOAD RUN
-        window.onload = function() {
-            render();
-        };
-    </script>
+        async function extractProductsFromImage(base64Data, mimeType) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const prompt = "Extract the list of pharmaceutical products from this image. Map the data to these fields: name (string), group (must be exactly one of: UHP, UMP, UD, NUV, S&N, or Others), batch (string, default to empty string), mfg (string in YYYY-MM format), exp (string in YYYY-MM format), pack (number, default 1), qty (number), tp (number). If any numbers are missing, try to deduce them or set to 0.";
+                
+                const payload = {
+                    contents: [{ role: "user", parts: [ { text: prompt }, { inlineData: { mimeType: mimeType, data: base64Data } } ] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY", items: {
+                                type: "OBJECT",
+                                properties: { name: { type: "STRING" }, group: { type: "STRING" }, batch: { type: "STRING" }, mfg: { type: "STRING" }, exp: { type: "STRING" }, pack: { type: "NUMBER" }, qty: { type: "NUMBER" }, tp: { type: "NUMBER" } },
+                                required: ["name", "group", "pack", "qty", "tp"]
+                            }
+                        }
+                    }
+                };
 
+                const data = await fetchWithRetry(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+                const jsonStr = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if(jsonStr) {
+                    const extractedProducts = JSON.parse(jsonStr);
+                    const form = getActiveForm();
+                    let count = 0;
+                    extractedProducts.forEach(p => {
+                        form.products.push({
+                            name: p.name || 'Unknown Product',
+                            group: ['UHP', 'UMP', 'UD', 'NUV', 'S&N', 'Others'].includes(p.group) ? p.group : 'Others',
+                            batch: p.batch ? p.batch.toUpperCase() : '', mfg: p.mfg || '', exp: p.exp || '',
+                            pack: parseFloat(p.pack) || 1, qty: parseFloat(p.qty) || 1, tp: parseFloat(p.tp) || 0
+                        });
+                        count++;
+                    });
+                    
+                    saveDB();
+                    updateProductList(form);
+                    showToast(`Successfully imported ${count} products!`, "success");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to extract data. Please try again or enter manually.", "error");
+            }
+        }
+    </script>
 </body>
 </html>
+
+
+```
